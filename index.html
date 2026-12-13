@@ -193,25 +193,23 @@
     .anim-prev { animation: slideInFromLeft 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .anim-appear { animation: zoomAppear 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    /* Dynamic Island Status Pill */
+    /* Non-Overlapping Status Notification Bar */
     .dynamic-island {
-      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
-                  opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-                  visibility 0.4s ease;
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .island-hidden {
+      display: none !important;
       opacity: 0;
-      visibility: hidden;
-      transform: translate(-50%, -140%) scale(0.85);
       pointer-events: none;
     }
 
     .island-visible {
+      display: flex !important;
       opacity: 1;
-      visibility: visible;
-      transform: translate(-50%, 0) scale(1);
       pointer-events: auto;
+      animation: zoomAppear 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Folder QR Pop-up Modal */
@@ -501,26 +499,6 @@
        ======================================================================== -->
   <main id="stationScreen" class="screen-layer screen-hidden fixed inset-0 z-10 flex flex-col p-3 sm:p-5 lg:p-6 gap-3">
 
-    <!-- Dynamic Island Idle Countdown / New File Notification Pill -->
-    <div id="dynamicIsland" class="dynamic-island island-hidden fixed top-4 left-1/2 z-50">
-      <div class="bg-zinc-950/95 text-white border border-white/15 shadow-2xl rounded-full px-4 py-2 flex items-center gap-3 backdrop-blur-xl">
-        <span class="relative flex h-2.5 w-2.5 shrink-0">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-        </span>
-        <span id="islandText" class="text-xs sm:text-sm font-medium whitespace-nowrap">
-          Auto-kembali ke file terbaru dalam 30d
-        </span>
-        <button
-          type="button"
-          id="btnJumpLatest"
-          class="apple-btn px-3 py-1 rounded-full bg-[#0A84FF] hover:bg-blue-500 text-white text-xs font-semibold whitespace-nowrap"
-        >
-          Lihat Terbaru
-        </button>
-      </div>
-    </div>
-
     <!-- Top Header Bar -->
     <header class="apple-glass relative z-40 rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
       <!-- Left: Vendor & Event Identity -->
@@ -672,6 +650,26 @@
       </button>
     </div>
 
+    <!-- Dedicated Non-Overlapping Status / New File Notification Pill -->
+    <div id="dynamicIsland" class="dynamic-island island-hidden relative z-30 justify-center shrink-0">
+      <div class="bg-zinc-950/95 text-white border border-white/15 shadow-xl rounded-full px-4 py-1.5 flex items-center gap-3 backdrop-blur-xl max-w-full">
+        <span class="relative flex h-2.5 w-2.5 shrink-0">
+          <span id="islandPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span id="islandDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span id="islandText" class="text-xs sm:text-sm font-medium truncate">
+          Anda sedang melihat file lama
+        </span>
+        <button
+          type="button"
+          id="btnJumpLatest"
+          class="apple-btn px-3 py-1 rounded-full bg-[#0A84FF] hover:bg-blue-500 text-white text-xs font-semibold whitespace-nowrap shrink-0"
+        >
+          Lihat Terbaru
+        </button>
+      </div>
+    </div>
+
     <!-- ======================================================================
          VIEW A: SINGLE FULLSCREEN PREVIEW + PER-FILE QR (DEFAULT)
          ====================================================================== -->
@@ -775,7 +773,7 @@
           </p>
 
           <p class="text-xs leading-relaxed pt-0.5" style="color: var(--text-secondary);">
-            Scan QR Code di samping untuk mengunduh file ini langsung dari Google Drive.
+            Scan QR Code untuk mengunduh file ini langsung dari Google Drive.
           </p>
 
           <div class="pt-1.5">
@@ -888,6 +886,7 @@
      */
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzU_xWUZIexacUOgeT2LniDZWsliwW7Lqx7H5BeA34R2jJB9RjDsov8W442XstVq6nM/exec";
     const REQUIRED_ACCESS_CODE = "NAWAINUN";
+    const AUTO_RETURN_SECONDS = 60; // 1 menit (hanya aktif jika ada file baru masuk)
 
     // Application State
     const state = {
@@ -906,7 +905,7 @@
       subfolders: [],
       files: [],
       currentIndex: -1,
-      lastInteractionTime: Date.now(),
+      autoReturnDeadline: null,
       hasUnseenNewFile: false,
       isMuted: false,
       pollTimer: null,
@@ -1121,6 +1120,8 @@
       modalFolderCaption: document.getElementById('modalFolderCaption'),
 
       dynamicIsland: document.getElementById('dynamicIsland'),
+      islandPing: document.getElementById('islandPing'),
+      islandDot: document.getElementById('islandDot'),
       islandText: document.getElementById('islandText'),
       btnJumpLatest: document.getElementById('btnJumpLatest'),
 
@@ -1235,6 +1236,7 @@
           renderEmptyFolderState();
         }
       }
+      syncNotificationBanner();
     }
 
     /* ========================================================================
@@ -1315,6 +1317,7 @@
       state.files = [];
       state.currentIndex = -1;
       state.hasUnseenNewFile = false;
+      state.autoReturnDeadline = null;
 
       els.btnDemoAddFile.classList.add('hidden');
       els.btnDemoAddFile.classList.remove('inline-flex');
@@ -1349,6 +1352,7 @@
       state.files = [...DEMO_ROOT_DATA.files];
       state.currentIndex = state.files.length - 1;
       state.hasUnseenNewFile = false;
+      state.autoReturnDeadline = null;
       state.demoCounter = 6;
 
       els.btnDemoAddFile.classList.remove('hidden');
@@ -1398,7 +1402,7 @@
       els.stationScreen.classList.remove('screen-hidden');
       els.stationScreen.classList.add('screen-visible');
 
-      recordUserInteraction();
+      hideDynamicIsland();
       updateBreadcrumbUI();
       updateGalleryCountBadge();
       renderActiveFolderQR();
@@ -1463,6 +1467,7 @@
       state.files = [];
       state.currentIndex = -1;
       state.hasUnseenNewFile = false;
+      state.autoReturnDeadline = null;
       hideDynamicIsland();
 
       updateBreadcrumbUI();
@@ -1482,7 +1487,6 @@
         }
         showToast(`Membuka subfolder: ${subfolder.name}`);
       } else {
-        // Show loading state in gallery/preview and fetch immediately
         if (state.viewMode === 'gallery') {
           els.gallerySubfoldersSection.classList.add('hidden');
           els.galleryFilesGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs font-medium opacity-70">Memuat isi folder "${escapeHtml(subfolder.name)}"...</div>`;
@@ -1505,6 +1509,7 @@
       state.files = [];
       state.currentIndex = -1;
       state.hasUnseenNewFile = false;
+      state.autoReturnDeadline = null;
       hideDynamicIsland();
 
       updateBreadcrumbUI();
@@ -1566,7 +1571,7 @@
     }
 
     /* ========================================================================
-       GOOGLE APPS SCRIPT POLLING (SUBFOLDERS + ALL FILES) & 30s IDLE
+       GOOGLE APPS SCRIPT POLLING & CONDITIONAL 1-MINUTE AUTO-RETURN
        ======================================================================== */
     function startPollingDrive() {
       stopTimers();
@@ -1639,7 +1644,6 @@
           data = await fetchDriveFilesJsonp(endpoint);
         }
 
-        // Ignore stale response if user switched folders while fetching
         if (state.currentFolderId !== requestedFolderId) return;
 
         if (data && (data.error || data.status === 'error')) {
@@ -1660,7 +1664,6 @@
         state.files = incomingFiles;
         updateGalleryCountBadge();
 
-        // If folder has ONLY subfolders and 0 files at root, automatically show Gallery Grid so user can tap subfolders immediately!
         if (prevFileCount === 0 && incomingFiles.length === 0 && incomingSubfolders.length > 0 && state.viewMode === 'preview') {
           setViewMode('gallery');
           return;
@@ -1678,7 +1681,8 @@
         if (prevFileCount === 0) {
           state.currentIndex = state.files.length - 1;
           state.hasUnseenNewFile = false;
-          recordUserInteraction();
+          state.autoReturnDeadline = null;
+          hideDynamicIsland();
           if (state.viewMode === 'preview') renderCurrentMedia('appear');
           return;
         }
@@ -1693,57 +1697,94 @@
 
     function handleNewFilesArrival(prevCount) {
       const isAtPreviousLatest = state.currentIndex >= prevCount - 1;
-      const idleSeconds = (Date.now() - state.lastInteractionTime) / 1000;
 
-      if (isAtPreviousLatest || idleSeconds >= 30) {
+      if (isAtPreviousLatest) {
+        // Pengguna sedang melihat file terakhir -> langsung tampilkan file terbaru
         state.currentIndex = state.files.length - 1;
         state.hasUnseenNewFile = false;
+        state.autoReturnDeadline = null;
         hideDynamicIsland();
         if (state.viewMode === 'preview') renderCurrentMedia('next');
       } else {
+        // Pengguna sedang membuka file lama & ada file baru masuk -> mulai hitung mundur 1 menit (60d)
         state.hasUnseenNewFile = true;
-        const remaining = Math.max(1, Math.ceil(30 - idleSeconds));
-        showDynamicIsland(`File baru masuk! Otomatis tampil dalam ${remaining}d`);
+        state.autoReturnDeadline = Date.now() + (AUTO_RETURN_SECONDS * 1000);
+        syncNotificationBanner();
         updateNavControls();
       }
     }
 
     function recordUserInteraction() {
-      state.lastInteractionTime = Date.now();
-      const isViewingOlder = state.files.length > 1 && state.currentIndex < state.files.length - 1;
-      if (isViewingOlder) {
-        const prefix = state.hasUnseenNewFile ? 'File baru masuk! ' : '';
-        showDynamicIsland(`${prefix}Auto-kembali ke file terbaru dalam 30d`);
+      // Jika ada file baru yang masuk dan pengguna masih menavigasi file lama, reset hitung mundur 1 menit
+      if (state.hasUnseenNewFile) {
+        state.autoReturnDeadline = Date.now() + (AUTO_RETURN_SECONDS * 1000);
+      }
+      syncNotificationBanner();
+    }
+
+    function syncNotificationBanner() {
+      if (state.files.length <= 1) {
+        hideDynamicIsland();
+        return;
+      }
+
+      const isViewingOlder = state.currentIndex >= 0 && state.currentIndex < state.files.length - 1;
+
+      if (!isViewingOlder && !state.hasUnseenNewFile) {
+        state.hasUnseenNewFile = false;
+        state.autoReturnDeadline = null;
+        hideDynamicIsland();
+        return;
+      }
+
+      if (state.hasUnseenNewFile) {
+        // Kondisi 1: Ada file baru masuk -> tampilkan hitung mundur 1 menit + tombol Lihat Terbaru
+        const deadline = state.autoReturnDeadline || (Date.now() + AUTO_RETURN_SECONDS * 1000);
+        const remaining = Math.max(1, Math.ceil((deadline - Date.now()) / 1000));
+        els.islandPing.classList.remove('hidden');
+        els.islandDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500';
+        showDynamicIsland(`File baru masuk! Auto-kembali ke file terbaru dalam ${remaining}d`);
+      } else if (isViewingOlder) {
+        // Kondisi 2: Tidak ada file baru masuk -> tidak auto-kembali walau lewat 1 menit, tapi notifikasi + tombol tetap tampil
+        els.islandPing.classList.add('hidden');
+        els.islandDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500';
+        showDynamicIsland(`Menampilkan file lama (#${state.currentIndex + 1} dari ${state.files.length})`);
       }
     }
 
     function checkIdleTimerTick() {
       if (state.files.length <= 1) return;
-      const isViewingOlder = state.currentIndex < state.files.length - 1;
 
-      if (!isViewingOlder) {
+      const isViewingOlder = state.currentIndex >= 0 && state.currentIndex < state.files.length - 1;
+      if (!isViewingOlder && !state.hasUnseenNewFile) {
         state.hasUnseenNewFile = false;
+        state.autoReturnDeadline = null;
         hideDynamicIsland();
         return;
       }
 
-      const idleSeconds = (Date.now() - state.lastInteractionTime) / 1000;
-      const remaining = Math.ceil(30 - idleSeconds);
-
-      if (remaining <= 0) {
-        jumpToLatestFile();
-      } else {
-        const prefix = state.hasUnseenNewFile ? 'File baru masuk! ' : '';
-        showDynamicIsland(`${prefix}Auto-kembali ke file terbaru dalam ${remaining}d`);
+      // Hanya kembalikan otomatis ke file terbaru setelah 1 menit JIKA ada file baru yang masuk
+      if (state.hasUnseenNewFile && state.autoReturnDeadline) {
+        const remaining = Math.ceil((state.autoReturnDeadline - Date.now()) / 1000);
+        if (remaining <= 0) {
+          jumpToLatestFile();
+        } else {
+          els.islandPing.classList.remove('hidden');
+          els.islandDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500';
+          showDynamicIsland(`File baru masuk! Auto-kembali ke file terbaru dalam ${remaining}d`);
+        }
+      } else if (isViewingOlder) {
+        // Tidak ada file baru masuk: pertahankan pop-up notifikasi tanpa auto-kembali
+        syncNotificationBanner();
       }
     }
 
     function jumpToLatestFile() {
       if (state.files.length === 0) return;
       state.hasUnseenNewFile = false;
+      state.autoReturnDeadline = null;
       hideDynamicIsland();
       state.currentIndex = state.files.length - 1;
-      state.lastInteractionTime = Date.now();
       if (state.viewMode !== 'preview') {
         setViewMode('preview');
       } else {
@@ -1845,7 +1886,7 @@
         els.gallerySubfoldersSection.classList.add('hidden');
       }
 
-      // 2. Render All Files (Newest First in Gallery for fast access, or chronological with badge)
+      // 2. Render All Files
       if (state.files.length === 0) {
         els.galleryFilesGrid.innerHTML = `
           <div class="col-span-full py-12 text-center">
@@ -1856,7 +1897,6 @@
         return;
       }
 
-      // Display newest items at the top of the scrollable gallery grid
       const reversedFiles = state.files.map((f, originalIndex) => ({ f, originalIndex })).reverse();
 
       els.galleryFilesGrid.innerHTML = reversedFiles.map(({ f, originalIndex }) => {
@@ -1918,7 +1958,12 @@
         card.addEventListener('click', () => {
           const idx = Number(card.dataset.fileIdx);
           state.currentIndex = idx;
-          recordUserInteraction();
+          if (idx === state.files.length - 1) {
+            state.hasUnseenNewFile = false;
+            state.autoReturnDeadline = null;
+          } else {
+            recordUserInteraction();
+          }
           setViewMode('preview');
         });
       });
@@ -1940,6 +1985,7 @@
         state.currentIndex++;
         if (state.currentIndex === state.files.length - 1) {
           state.hasUnseenNewFile = false;
+          state.autoReturnDeadline = null;
           hideDynamicIsland();
         } else {
           recordUserInteraction();
@@ -2118,7 +2164,7 @@
                 ${sizeStr ? `<p class="text-xs font-mono mt-1 opacity-65">Ukuran: ${sizeStr}</p>` : ''}
               </div>
               <p class="text-xs leading-relaxed opacity-75">
-                Scan QR Code di samping dengan kamera HP untuk langsung membuka atau mengunduh file ini dari Google Drive.
+                Scan QR Code dengan kamera HP untuk langsung membuka atau mengunduh file ini dari Google Drive.
               </p>
               <a
                 href="${fileDriveUrl}"
