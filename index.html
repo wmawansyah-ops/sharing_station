@@ -380,14 +380,14 @@
               </svg>
               <span>Konfigurasi Apps Script URL (Sekali Setup)</span>
             </span>
-            <span id="gasStatusDot" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">
-              Belum Diisi
+            <span id="gasStatusDot" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">
+              Terhubung
             </span>
           </button>
 
           <div id="gasConfigPanel" class="hidden mt-2.5 p-3.5 rounded-2xl border" style="background: var(--bg-subtle); border-color: var(--border-hairline);">
             <label for="inputGasUrl" class="block text-[11px] font-semibold mb-1.5" style="color: var(--text-secondary);">
-              URL Web App Google Apps Script (Tersimpan otomatis di browser)
+              URL Web App Google Apps Script (Sudah tertanam permanen)
             </label>
             <input
               id="inputGasUrl"
@@ -474,7 +474,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h2 id="displayEventName" class="text-sm sm:text-lg font-bold tracking-tight truncate">
-              Wedding Andi &amp; Rina
+              Wedding Nawan &amp; Ainun
             </h2>
             <span id="displayVendorBadge" class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0"
                   style="background: var(--bg-subtle); color: var(--text-secondary);">
@@ -712,7 +712,7 @@
         Semua Galeri Acara
       </div>
 
-      <h3 id="modalEventTitle" class="text-xl font-bold tracking-tight pr-4 pl-4">Wedding Andi &amp; Rina</h3>
+      <h3 id="modalEventTitle" class="text-xl font-bold tracking-tight pr-4 pl-4">Wedding Nawan &amp; Ainun</h3>
       <p id="modalVendorSubtitle" class="text-xs mt-0.5 mb-5" style="color: var(--text-secondary);">@nawcekrek Photobooth &amp; Videobooth</p>
 
       <!-- Single Canvas Folder QR Code (Strictly ONE QR Code!) -->
@@ -741,19 +741,18 @@
   <script>
     /**
      * KONFIGURASI DEFAULT GOOGLE APPS SCRIPT
-     * Tempelkan URL Web App Google Apps Script Anda di bawah ini sebelum hosting ke GitHub Pages
-     * agar tidak perlu mengetik ulang di perangkat lain.
+     * URL Web App Google Apps Script sudah tertanam permanen di bawah ini.
      */
-    const DEFAULT_GAS_URL = "";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzU_xWUZIexacUOgeT2LniDZWsliwW7Lqx7H5BeA34R2jJB9RjDsov8W442XstVq6nM/exec";
 
     // Application State
     const state = {
       theme: 'dark',
       vendorName: '@nawcekrek Photobooth & Videobooth',
-      eventName: 'Wedding Andi & Rina',
+      eventName: 'Wedding Nawan & Ainun',
       folderUrl: '',
       folderId: '',
-      gasUrl: '',
+      gasUrl: DEFAULT_GAS_URL,
       isDemoMode: false,
       files: [],
       currentIndex: -1,
@@ -979,9 +978,9 @@
       hideSetupError();
 
       const vendor = els.inputVendor.value.trim() || '@nawcekrek Photobooth & Videobooth';
-      const eventName = els.inputEvent.value.trim() || 'Wedding Andi & Rina';
+      const eventName = els.inputEvent.value.trim() || 'Wedding Nawan & Ainun';
       const driveLink = els.inputDriveLink.value.trim();
-      const gasUrl = els.inputGasUrl.value.trim();
+      const gasUrl = els.inputGasUrl.value.trim() || DEFAULT_GAS_URL;
 
       const folderId = extractFolderId(driveLink);
       if (!folderId) {
@@ -1021,7 +1020,7 @@
       hideSetupError();
       state.isDemoMode = true;
       state.vendorName = els.inputVendor.value.trim() || '@nawcekrek Photobooth & Videobooth';
-      state.eventName = els.inputEvent.value.trim() || 'Wedding Andi & Rina';
+      state.eventName = els.inputEvent.value.trim() || 'Wedding Nawan & Ainun';
       state.folderUrl = 'https://drive.google.com/';
       state.folderId = 'demo-folder';
       state.files = [...INITIAL_DEMO_FILES];
@@ -1085,7 +1084,6 @@
       closeFolderQrModal();
       hideDynamicIsland();
 
-      // Stop any playing video audio cleanly
       const activeVideo = els.mediaContainer.querySelector('video');
       if (activeVideo) {
         activeVideo.pause();
@@ -1176,6 +1174,13 @@
       });
     }
 
+    function getFileTimestamp(file) {
+      const raw = file.createdTime || file.createdAt;
+      if (!raw) return 0;
+      const ms = new Date(raw).getTime();
+      return Number.isNaN(ms) ? 0 : ms;
+    }
+
     async function fetchDriveFiles() {
       if (state.isDemoMode) return;
       try {
@@ -1187,11 +1192,12 @@
           if (!response.ok) throw new Error('Fetch failed');
           data = await response.json();
         } catch (_) {
-          // Fallback to JSONP if browser blocks cross-origin redirect
           data = await fetchDriveFilesJsonp(endpoint);
         }
 
-        if (data && data.error) throw new Error(data.error);
+        if (data && (data.error || data.status === 'error')) {
+          throw new Error(data.error || data.message || 'Apps Script error');
+        }
 
         const incomingFiles = Array.isArray(data.files) ? data.files : [];
         updateSyncStatus('Live Sync', 'bg-emerald-500 animate-pulse');
@@ -1201,7 +1207,7 @@
           return;
         }
 
-        incomingFiles.sort((a, b) => new Date(a.createdTime) - new Date(b.createdTime));
+        incomingFiles.sort((a, b) => getFileTimestamp(a) - getFileTimestamp(b));
 
         const prevCount = state.files.length;
         const prevLatestId = prevCount > 0 ? state.files[prevCount - 1].id : null;
@@ -1376,7 +1382,7 @@
       els.sidebarMediaBadge.textContent = isVideo ? 'Video' : 'Foto';
       els.sidebarNumberBadge.textContent = `#${state.currentIndex + 1}`;
       els.sidebarFileName.textContent = file.name;
-      els.sidebarFileMeta.textContent = formatTimestamp(file.createdTime);
+      els.sidebarFileMeta.textContent = formatTimestamp(file.createdTime || file.createdAt);
       els.btnCopyFileLink.dataset.url = fileDriveUrl;
 
       // Clear previous media cleanly
@@ -1485,13 +1491,14 @@
       }
     }
 
-    function formatTimestamp(isoString) {
-      if (!isoString) return '';
+    function formatTimestamp(rawDate) {
+      if (!rawDate) return '-';
       try {
-        const d = new Date(isoString);
+        const d = new Date(rawDate);
+        if (Number.isNaN(d.getTime())) return '-';
         return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
       } catch (_) {
-        return '';
+        return '-';
       }
     }
 
