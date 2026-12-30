@@ -2,7 +2,7 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Live Sharing Station — @nawcekrek</title>
 
   <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
@@ -35,30 +35,39 @@
        ========================================================================== */
     :root {
       --bg-canvas: #F5F5F7;
-      --bg-glass: rgba(255, 255, 255, 0.82);
-      --bg-glass-elevated: rgba(255, 255, 255, 0.94);
+      --bg-glass: rgba(255, 255, 255, 0.72);
+      --bg-glass-elevated: rgba(255, 255, 255, 0.86);
       --bg-subtle: rgba(120, 120, 128, 0.12);
       --bg-card-hover: rgba(120, 120, 128, 0.18);
-      --border-hairline: rgba(0, 0, 0, 0.08);
+      --border-hairline: rgba(255, 255, 255, 0.58);
+      --glass-outer-ring: rgba(0, 0, 0, 0.06);
+      --glass-specular-top: rgba(255, 255, 255, 0.85);
+      --glass-specular-bottom: rgba(255, 255, 255, 0.18);
       --text-primary: #1D1D1F;
       --text-secondary: #6E6E73;
       --accent-blue: #007AFF;
-      --shadow-glass: 0 24px 60px -12px rgba(0, 0, 0, 0.12), 0 0 1px 1px rgba(0, 0, 0, 0.04);
-      --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.12);
+      --shadow-glass: 0 24px 60px -12px rgba(0, 0, 0, 0.14), 0 0 0 1px var(--glass-outer-ring), inset 0 1px 0 var(--glass-specular-top), inset 0 -1px 0 var(--glass-specular-bottom);
+      --shadow-floating: 0 14px 36px -6px rgba(0, 0, 0, 0.18), 0 0 0 1px var(--glass-outer-ring), inset 0 1px 0 var(--glass-specular-top);
+      --spring-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+      --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --portrait-header-h: 72px;
     }
 
     html.dark {
       --bg-canvas: #050507;
-      --bg-glass: rgba(28, 28, 30, 0.76);
-      --bg-glass-elevated: rgba(40, 40, 44, 0.92);
-      --bg-subtle: rgba(120, 120, 128, 0.22);
-      --bg-card-hover: rgba(120, 120, 128, 0.32);
-      --border-hairline: rgba(255, 255, 255, 0.11);
+      --bg-glass: rgba(26, 26, 30, 0.62);
+      --bg-glass-elevated: rgba(36, 36, 42, 0.78);
+      --bg-subtle: rgba(142, 142, 152, 0.22);
+      --bg-card-hover: rgba(142, 142, 152, 0.32);
+      --border-hairline: rgba(255, 255, 255, 0.16);
+      --glass-outer-ring: rgba(0, 0, 0, 0.42);
+      --glass-specular-top: rgba(255, 255, 255, 0.24);
+      --glass-specular-bottom: rgba(255, 255, 255, 0.05);
       --text-primary: #F5F5F7;
-      --text-secondary: #98989D;
+      --text-secondary: #A1A1A6;
       --accent-blue: #0A84FF;
-      --shadow-glass: 0 28px 70px -12px rgba(0, 0, 0, 0.65), 0 0 1px 1px rgba(255, 255, 255, 0.08);
-      --shadow-floating: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --shadow-glass: 0 28px 70px -12px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 var(--glass-specular-top), inset 0 -1px 0 var(--glass-specular-bottom);
+      --shadow-floating: 0 16px 40px -6px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 var(--glass-specular-top);
     }
 
     * {
@@ -66,10 +75,16 @@
       box-sizing: border-box;
     }
 
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      margin: 0;
+    }
+
     body {
       background-color: var(--bg-canvas);
       color: var(--text-primary);
-      transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s ease;
+      transition: background-color 0.55s var(--spring-fluid), color 0.45s ease;
       overflow: hidden;
       user-select: none;
     }
@@ -102,22 +117,66 @@
       100% { transform: translate3d(-2%, 6%, 0) scale(0.96); }
     }
 
-    /* Frosted Glass Surfaces */
+    /* Frosted Liquid Glass Surfaces (iOS-Inspired) */
     .apple-glass {
       background: var(--bg-glass);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(34px) saturate(210%);
+      -webkit-backdrop-filter: blur(34px) saturate(210%);
       border: 1px solid var(--border-hairline);
       box-shadow: var(--shadow-glass);
-      transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+      transition: background 0.45s var(--spring-fluid),
+                  border-color 0.45s ease,
+                  box-shadow 0.45s var(--spring-fluid),
+                  transform 0.5s var(--spring-fluid),
+                  opacity 0.35s ease,
+                  border-radius 0.45s var(--spring-fluid);
     }
 
     .apple-glass-elevated {
       background: var(--bg-glass-elevated);
-      backdrop-filter: blur(32px) saturate(190%);
-      -webkit-backdrop-filter: blur(32px) saturate(190%);
+      backdrop-filter: blur(38px) saturate(220%);
+      -webkit-backdrop-filter: blur(38px) saturate(220%);
       border: 1px solid var(--border-hairline);
       box-shadow: var(--shadow-floating);
+      transition: background 0.4s var(--spring-fluid),
+                  border-color 0.4s ease,
+                  box-shadow 0.4s var(--spring-fluid),
+                  transform 0.4s var(--spring-bounce),
+                  opacity 0.3s ease;
+    }
+
+    /* Ultra-Clear Liquid Glass Specular Sheen */
+    .liquid-sheen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.06) 38%,
+        rgba(255, 255, 255, 0) 58%,
+        rgba(255, 255, 255, 0.09) 100%
+      );
+      opacity: 0.72;
+      z-index: 0;
+    }
+
+    html:not(.dark) .liquid-sheen::before {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.65) 0%,
+        rgba(255, 255, 255, 0.14) 40%,
+        rgba(255, 255, 255, 0) 65%,
+        rgba(255, 255, 255, 0.28) 100%
+      );
+      opacity: 0.85;
+    }
+
+    .liquid-sheen > * {
+      position: relative;
+      z-index: 1;
     }
 
     /* Input Fields */
@@ -193,23 +252,25 @@
     .anim-prev { animation: slideInFromLeft 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .anim-appear { animation: zoomAppear 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    /* Non-Overlapping Status Notification Bar */
+    /* Dynamic Island Status Pill */
     .dynamic-island {
-      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.4s ease;
     }
 
     .island-hidden {
-      display: none !important;
       opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -140%) scale(0.85);
       pointer-events: none;
     }
 
     .island-visible {
-      display: flex !important;
       opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0) scale(1);
       pointer-events: auto;
-      animation: zoomAppear 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Folder QR Pop-up Modal */
@@ -266,7 +327,22 @@
 
     /* Toast Notification */
     #toast-pill {
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      transition: transform 0.4s var(--spring-bounce), opacity 0.3s ease, top 0.45s var(--spring-fluid);
+    }
+
+    /* Reposition toast to top in Portrait Mode so it never overlaps QR / counter on mobile */
+    body.in-portrait #toast-pill {
+      bottom: auto;
+      top: calc(env(safe-area-inset-top, 0px) + 52px);
+      transform: translate(-50%, -12px);
+    }
+
+    body.in-portrait #toast-pill.toast-visible {
+      transform: translate(-50%, 0);
+    }
+
+    body.in-portrait.portrait-topbar-open #toast-pill {
+      top: calc(env(safe-area-inset-top, 0px) + var(--portrait-header-h, 72px) + 58px);
     }
 
     /* Custom Subtle Scrollbar for Gallery */
@@ -287,6 +363,506 @@
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ==========================================================================
+       PORTRAIT FULLSCREEN LIQUID GLASS MODE
+       ========================================================================== */
+    #portraitTopTab {
+      display: none;
+    }
+
+    #stationScreen {
+      height: 100dvh;
+      transition: padding 0.48s var(--spring-fluid), gap 0.48s var(--spring-fluid);
+    }
+
+    #stationScreen.portrait-mode {
+      padding: 0;
+      gap: 0;
+    }
+
+    /* Small Floating Top Tab Pill (Grabber + Chevron) */
+    #stationScreen.portrait-mode #portraitTopTab {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 30px;
+      min-width: 86px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      background: rgba(20, 20, 24, 0.34);
+      backdrop-filter: blur(26px) saturate(210%);
+      -webkit-backdrop-filter: blur(26px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      color: rgba(255, 255, 255, 0.94);
+      cursor: pointer;
+      transition: top 0.52s var(--spring-fluid),
+                  transform 0.32s var(--spring-bounce),
+                  background-color 0.28s ease,
+                  box-shadow 0.32s ease,
+                  border-color 0.28s ease;
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #portraitTopTab {
+      background: rgba(255, 255, 255, 0.42);
+      border-color: rgba(255, 255, 255, 0.7);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: #1D1D1F;
+    }
+
+    #stationScreen.portrait-mode #portraitTopTab:hover {
+      transform: translate3d(-50%, 1px, 0) scale(1.06);
+      background: rgba(20, 20, 24, 0.48);
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #portraitTopTab:hover {
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    #stationScreen.portrait-mode #portraitTopTab:active {
+      transform: translate3d(-50%, 1px, 0) scale(0.94);
+    }
+
+    #portraitTopTab .tab-grabber {
+      width: 28px;
+      height: 4px;
+      border-radius: 9999px;
+      background: currentColor;
+      opacity: 0.58;
+      transition: width 0.35s var(--spring-fluid), opacity 0.3s ease;
+    }
+
+    #portraitTopTab .tab-chevron {
+      width: 13px;
+      height: 13px;
+      opacity: 0.9;
+      transition: transform 0.45s var(--spring-bounce);
+    }
+
+    #stationScreen.portrait-mode.topbar-open #portraitTopTab {
+      top: calc(env(safe-area-inset-top, 0px) + var(--portrait-header-h, 72px) + 18px);
+      background: rgba(20, 20, 24, 0.55);
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode.topbar-open #portraitTopTab {
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    #stationScreen.portrait-mode.topbar-open #portraitTopTab .tab-grabber {
+      width: 34px;
+      opacity: 0.78;
+    }
+
+    #stationScreen.portrait-mode.topbar-open #portraitTopTab .tab-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Collapsible Floating Top Header Bar */
+    #stationScreen.portrait-mode > header {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      left: calc(env(safe-area-inset-left, 0px) + 10px);
+      right: calc(env(safe-area-inset-right, 0px) + 10px);
+      z-index: 55;
+      border-radius: 26px;
+      padding: 10px 14px;
+      flex-wrap: wrap;
+      row-gap: 8px;
+      background: rgba(24, 24, 28, 0.56);
+      backdrop-filter: blur(36px) saturate(220%);
+      -webkit-backdrop-filter: blur(36px) saturate(220%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 22px 54px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, -125%, 0) scale(0.94);
+      will-change: transform, opacity;
+      transition: transform 0.52s var(--spring-fluid),
+                  opacity 0.34s ease,
+                  visibility 0.34s ease,
+                  background 0.35s ease;
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode > header {
+      background: rgba(255, 255, 255, 0.66);
+      border-color: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    #stationScreen.portrait-mode.topbar-open > header {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Breadcrumb inside Portrait Mode: show only when Top Bar is expanded */
+    #stationScreen.portrait-mode #breadcrumbBar {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + var(--portrait-header-h, 72px) + 56px);
+      left: calc(env(safe-area-inset-left, 0px) + 12px);
+      right: calc(env(safe-area-inset-right, 0px) + 12px);
+      z-index: 52;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, -16px, 0) scale(0.96);
+      transition: transform 0.44s var(--spring-fluid), opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    #stationScreen.portrait-mode.topbar-open #breadcrumbBar.flex {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Dynamic Island position in Portrait Mode */
+    #stationScreen.portrait-mode #dynamicIsland {
+      top: calc(env(safe-area-inset-top, 0px) + 48px);
+      z-index: 54;
+      transition: top 0.52s var(--spring-fluid),
+                  transform 0.5s var(--spring-bounce),
+                  opacity 0.4s ease,
+                  visibility 0.4s ease;
+    }
+
+    #stationScreen.portrait-mode.topbar-open #dynamicIsland {
+      top: calc(env(safe-area-inset-top, 0px) + var(--portrait-header-h, 72px) + 60px);
+    }
+
+    /* Fullscreen Single-Screen Preview Stage */
+    #stationScreen.portrait-mode #singlePreviewView:not(.hidden) {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: block;
+      padding: 0;
+      gap: 0;
+      z-index: 20;
+    }
+
+    #stationScreen.portrait-mode #mediaStage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      background: #050507;
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #mediaStage {
+      background: #EAEAF0;
+    }
+
+    #mediaAmbientBackdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.55s ease;
+    }
+
+    #stationScreen.portrait-mode #mediaAmbientBackdrop {
+      opacity: 1;
+    }
+
+    #mediaAmbientBackdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.16);
+      filter: blur(46px) saturate(165%) brightness(0.62);
+      transition: opacity 0.5s ease;
+    }
+
+    html:not(.dark) #mediaAmbientBackdrop img {
+      filter: blur(48px) saturate(155%) brightness(1.06);
+      opacity: 0.58;
+    }
+
+    #mediaContainer {
+      position: relative;
+      z-index: 10;
+    }
+
+    #stationScreen.portrait-mode #mediaContainer {
+      padding: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #stationScreen.portrait-mode #mediaContainer > img,
+    #stationScreen.portrait-mode #mediaContainer > video,
+    #stationScreen.portrait-mode #mediaContainer > iframe {
+      border-radius: 0;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      box-shadow: none;
+    }
+
+    /* Keep mobile video bottom controls clear of the bottom-right QR overlay */
+    @media (max-width: 639px) {
+      #stationScreen.portrait-mode #mediaContainer > video {
+        height: calc(100% - 148px);
+        max-height: calc(100% - 148px);
+        margin-bottom: 148px;
+      }
+    }
+
+    /* Transparent Liquid Glass Prev / Next Buttons Overlaying Photo */
+    #stationScreen.portrait-mode #btnPrev,
+    #stationScreen.portrait-mode #btnNext {
+      background: rgba(18, 18, 24, 0.22);
+      backdrop-filter: blur(18px) saturate(190%);
+      -webkit-backdrop-filter: blur(18px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      color: #FFFFFF;
+      width: 46px;
+      height: 46px;
+      z-index: 40;
+      transition: transform 0.34s var(--spring-bounce),
+                  background-color 0.28s ease,
+                  border-color 0.28s ease,
+                  opacity 0.28s ease;
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #btnPrev,
+    html:not(.dark) #stationScreen.portrait-mode #btnNext {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      color: #1D1D1F;
+    }
+
+    @media (min-width: 640px) {
+      #stationScreen.portrait-mode #btnPrev,
+      #stationScreen.portrait-mode #btnNext {
+        width: 56px;
+        height: 56px;
+      }
+    }
+
+    #stationScreen.portrait-mode #btnPrev {
+      left: calc(env(safe-area-inset-left, 0px) + 12px);
+    }
+
+    #stationScreen.portrait-mode #btnNext {
+      right: calc(env(safe-area-inset-right, 0px) + 12px);
+    }
+
+    #stationScreen.portrait-mode #btnPrev svg,
+    #stationScreen.portrait-mode #btnNext svg {
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #btnPrev svg,
+    html:not(.dark) #stationScreen.portrait-mode #btnNext svg {
+      filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.65));
+    }
+
+    #stationScreen.portrait-mode #btnPrev:hover:not(:disabled),
+    #stationScreen.portrait-mode #btnNext:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.56);
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #btnPrev:hover:not(:disabled),
+    html:not(.dark) #stationScreen.portrait-mode #btnNext:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.48);
+      border-color: rgba(255, 255, 255, 0.85);
+    }
+
+    #stationScreen.portrait-mode #btnPrev:active:not(:disabled),
+    #stationScreen.portrait-mode #btnNext:active:not(:disabled) {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    #stationScreen.portrait-mode #btnPrev:disabled,
+    #stationScreen.portrait-mode #btnNext:disabled {
+      opacity: 0.2;
+    }
+
+    /* Audio Toggle Position in Portrait Mode */
+    #stationScreen.portrait-mode #btnMuteToggle {
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      left: calc(env(safe-area-inset-left, 0px) + 12px);
+      background: rgba(20, 20, 24, 0.36);
+      backdrop-filter: blur(22px) saturate(200%);
+      -webkit-backdrop-filter: blur(22px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+      z-index: 44;
+      transition: top 0.52s var(--spring-fluid), transform 0.28s var(--spring-bounce), background 0.25s ease;
+    }
+
+    #stationScreen.portrait-mode.topbar-open #btnMuteToggle {
+      top: calc(env(safe-area-inset-top, 0px) + var(--portrait-header-h, 72px) + 20px);
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #btnMuteToggle {
+      background: rgba(255, 255, 255, 0.62);
+      border-color: rgba(255, 255, 255, 0.85);
+      color: #1D1D1F;
+    }
+
+    /* Bottom-Left Counter Pill in Portrait Mode */
+    #stationScreen.portrait-mode #fileCounterPill {
+      left: calc(env(safe-area-inset-left, 0px) + 16px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+      transform: none;
+      background: rgba(20, 20, 24, 0.36);
+      backdrop-filter: blur(24px) saturate(210%);
+      -webkit-backdrop-filter: blur(24px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+      z-index: 42;
+      padding: 7px 14px;
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #fileCounterPill {
+      background: rgba(255, 255, 255, 0.56);
+      border-color: rgba(255, 255, 255, 0.78);
+      color: #1D1D1F;
+    }
+
+    /* Bottom-Right Floating Liquid Glass QR Overlay Card */
+    #qrPortraitCaption {
+      display: none;
+    }
+
+    #stationScreen.portrait-mode #qrOverlayCard {
+      position: fixed;
+      right: calc(env(safe-area-inset-right, 0px) + 14px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      z-index: 45;
+      width: auto;
+      max-width: 172px;
+      padding: 9px;
+      border-radius: 24px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: rgba(20, 20, 24, 0.38);
+      backdrop-filter: blur(28px) saturate(220%);
+      -webkit-backdrop-filter: blur(28px) saturate(220%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 18px 44px -6px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      animation: portraitCardFloat 0.55s var(--spring-bounce) forwards;
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #qrOverlayCard {
+      background: rgba(255, 255, 255, 0.58);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 16px 40px -6px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      color: #1D1D1F;
+    }
+
+    @keyframes portraitCardFloat {
+      0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.88); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    #stationScreen.portrait-mode #qrCanvasFrame {
+      width: 104px;
+      height: 104px;
+      padding: 6px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (min-width: 640px) {
+      #stationScreen.portrait-mode #qrOverlayCard {
+        right: calc(env(safe-area-inset-right, 0px) + 20px);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+        max-width: 196px;
+        padding: 11px;
+        border-radius: 26px;
+      }
+
+      #stationScreen.portrait-mode #qrCanvasFrame {
+        width: 132px;
+        height: 132px;
+        padding: 8px;
+        border-radius: 18px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      #stationScreen.portrait-mode #qrCanvasFrame {
+        width: 148px;
+        height: 148px;
+      }
+    }
+
+    #stationScreen.portrait-mode .qr-normal-details {
+      display: none;
+    }
+
+    #stationScreen.portrait-mode #qrPortraitCaption {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 2px;
+      text-align: left;
+    }
+
+    /* Fullscreen Gallery View when inside Portrait Mode */
+    #stationScreen.portrait-mode #galleryGridView {
+      position: fixed;
+      inset: 0;
+      border-radius: 0;
+      border: none;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 56px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+      transition: padding-top 0.5s var(--spring-fluid);
+    }
+
+    #stationScreen.portrait-mode.topbar-open #galleryGridView {
+      padding-top: calc(env(safe-area-inset-top, 0px) + var(--portrait-header-h, 72px) + 64px);
+    }
+
+    /* Also ensure copy link icon button matches light mode in portrait mode */
+    html:not(.dark) #stationScreen.portrait-mode #btnCopyFileLinkPortrait {
+      background: rgba(0, 0, 0, 0.08) !important;
+      border-color: rgba(0, 0, 0, 0.12) !important;
+      color: #1D1D1F;
+    }
+
+    /* Also check breadcrumb inside portrait mode: don't let top-level flex override hidden */
+    #stationScreen.portrait-mode #breadcrumbBar.hidden {
+      display: none !important;
+    }
+
+    /* Active Portrait Button Styling */
+    .btn-portrait-active {
+      background: #007AFF !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 18px rgba(0, 122, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-blue-500 selection:text-white">
@@ -499,8 +1075,42 @@
        ======================================================================== -->
   <main id="stationScreen" class="screen-layer screen-hidden fixed inset-0 z-10 flex flex-col p-3 sm:p-5 lg:p-6 gap-3">
 
+    <!-- Small Floating Top Tab Button (Visible in Portrait Mode to Reveal/Hide Header Buttons) -->
+    <button
+      type="button"
+      id="portraitTopTab"
+      aria-label="Tampilkan atau sembunyikan menu atas"
+      aria-expanded="false"
+      title="Ketuk untuk membuka/menutup menu atas"
+    >
+      <span class="tab-grabber"></span>
+      <svg class="tab-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+
+    <!-- Dynamic Island Idle Countdown / New File Notification Pill -->
+    <div id="dynamicIsland" class="dynamic-island island-hidden fixed top-4 left-1/2 z-50">
+      <div class="bg-zinc-950/95 text-white border border-white/15 shadow-2xl rounded-full px-4 py-2 flex items-center gap-3 backdrop-blur-xl">
+        <span class="relative flex h-2.5 w-2.5 shrink-0">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span id="islandText" class="text-xs sm:text-sm font-medium whitespace-nowrap">
+          Auto-kembali ke file terbaru dalam 30d
+        </span>
+        <button
+          type="button"
+          id="btnJumpLatest"
+          class="apple-btn px-3 py-1 rounded-full bg-[#0A84FF] hover:bg-blue-500 text-white text-xs font-semibold whitespace-nowrap"
+        >
+          Lihat Terbaru
+        </button>
+      </div>
+    </div>
+
     <!-- Top Header Bar -->
-    <header class="apple-glass relative z-40 rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+    <header id="stationHeader" class="apple-glass liquid-sheen relative z-40 rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
       <!-- Left: Vendor & Event Identity -->
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-base shadow-md shrink-0">
@@ -575,7 +1185,24 @@
           <span class="hidden sm:inline">QR Folder</span>
         </button>
 
-        <!-- 2. Theme Toggle Button -->
+        <!-- 2. Portrait Mode Toggle Button -->
+        <button
+          type="button"
+          id="btnTogglePortrait"
+          title="Mode Potrait Fullscreen"
+          aria-label="Mode Potrait"
+          aria-pressed="false"
+          class="apple-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-xs font-semibold"
+          style="background: var(--bg-subtle); color: var(--text-primary);"
+        >
+          <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="2.5" width="12" height="19" rx="2.8" />
+            <path stroke-linecap="round" d="M10.5 18.5h3" />
+          </svg>
+          <span class="hidden sm:inline" id="portraitBtnLabel">Potrait</span>
+        </button>
+
+        <!-- 3. Theme Toggle Button -->
         <button
           type="button"
           id="btnToggleTheme"
@@ -650,26 +1277,6 @@
       </button>
     </div>
 
-    <!-- Dedicated Non-Overlapping Status / New File Notification Pill -->
-    <div id="dynamicIsland" class="dynamic-island island-hidden relative z-30 justify-center shrink-0">
-      <div class="bg-zinc-950/95 text-white border border-white/15 shadow-xl rounded-full px-4 py-1.5 flex items-center gap-3 backdrop-blur-xl max-w-full">
-        <span class="relative flex h-2.5 w-2.5 shrink-0">
-          <span id="islandPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span id="islandDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-        </span>
-        <span id="islandText" class="text-xs sm:text-sm font-medium truncate">
-          Anda sedang melihat file lama
-        </span>
-        <button
-          type="button"
-          id="btnJumpLatest"
-          class="apple-btn px-3 py-1 rounded-full bg-[#0A84FF] hover:bg-blue-500 text-white text-xs font-semibold whitespace-nowrap shrink-0"
-        >
-          Lihat Terbaru
-        </button>
-      </div>
-    </div>
-
     <!-- ======================================================================
          VIEW A: SINGLE FULLSCREEN PREVIEW + PER-FILE QR (DEFAULT)
          ====================================================================== -->
@@ -677,6 +1284,9 @@
 
       <!-- LEFT COLUMN (~70%): Media / Any-File Preview Area -->
       <div id="mediaStage" class="apple-glass relative flex-1 lg:w-[70%] min-h-0 rounded-[28px] sm:rounded-[32px] overflow-hidden flex items-center justify-center">
+
+        <!-- Blurred Ambient Photo Backdrop (Active in Portrait Mode for seamless edge-to-edge feel) -->
+        <div id="mediaAmbientBackdrop" aria-hidden="true"></div>
 
         <!-- Media Container -->
         <div id="mediaContainer" class="w-full h-full flex items-center justify-center p-2 sm:p-4">
@@ -735,7 +1345,7 @@
         </button>
 
         <!-- Bottom Counter & Latest Badge -->
-        <div class="apple-glass-elevated absolute bottom-4 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-semibold tracking-wide pointer-events-none">
+        <div id="fileCounterPill" class="apple-glass-elevated absolute bottom-4 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-semibold tracking-wide pointer-events-none">
           <span id="fileCounterText" class="font-mono">0 / 0</span>
           <span id="latestBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold uppercase tracking-wider">
             • Terbaru
@@ -743,16 +1353,39 @@
         </div>
       </div>
 
-      <!-- RIGHT COLUMN (~30%): Single-Canvas Per-File QR Card -->
-      <aside class="apple-glass lg:w-[30%] lg:max-w-[390px] shrink-0 rounded-[28px] sm:rounded-[32px] p-4 sm:p-6 flex flex-row lg:flex-col items-center justify-between lg:justify-center gap-4 text-center">
+      <!-- RIGHT COLUMN (~30%) / PORTRAIT FLOATING BOTTOM-RIGHT OVERLAY: Single-Canvas Per-File QR Card -->
+      <aside id="qrOverlayCard" class="apple-glass liquid-sheen relative lg:w-[30%] lg:max-w-[390px] shrink-0 rounded-[28px] sm:rounded-[32px] p-4 sm:p-6 flex flex-row lg:flex-col items-center justify-between lg:justify-center gap-4 text-center">
 
         <!-- Single Canvas QR Frame -->
-        <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl shadow-md shrink-0 w-28 h-28 sm:w-36 sm:h-36 lg:w-52 lg:h-52 xl:w-60 xl:h-60 flex items-center justify-center">
+        <div id="qrCanvasFrame" class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl shadow-md shrink-0 w-28 h-28 sm:w-36 sm:h-36 lg:w-52 lg:h-52 xl:w-60 xl:h-60 flex items-center justify-center">
           <canvas id="qr-file-canvas" class="w-full h-full block rounded-lg"></canvas>
         </div>
 
-        <!-- File Details & Copy Link Action -->
-        <div class="flex-1 lg:flex-initial text-left lg:text-center min-w-0 space-y-1.5 sm:space-y-2 w-full">
+        <!-- Compact Portrait Caption (Shown only in Portrait Mode) -->
+        <div id="qrPortraitCaption">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1">
+              <span id="qrPortraitBadge" class="text-[9px] font-bold uppercase tracking-wider opacity-75">Scan Unduh</span>
+              <span id="qrPortraitNum" class="text-[9px] font-mono font-bold opacity-60">#1</span>
+            </div>
+            <p id="qrPortraitFileName" class="text-[11px] font-semibold truncate leading-tight">Menunggu...</p>
+          </div>
+          <button
+            type="button"
+            id="btnCopyFileLinkPortrait"
+            title="Salin Link File"
+            aria-label="Salin Link File"
+            class="apple-btn shrink-0 w-7 h-7 rounded-full flex items-center justify-center"
+            style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28);"
+          >
+            <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- File Details & Copy Link Action (Normal Mode) -->
+        <div class="qr-normal-details flex-1 lg:flex-initial text-left lg:text-center min-w-0 space-y-1.5 sm:space-y-2 w-full">
           <div class="flex items-center lg:justify-center gap-1.5 flex-wrap">
             <span id="sidebarMediaBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
                   style="background: var(--bg-subtle); color: var(--accent-blue);">
@@ -773,7 +1406,7 @@
           </p>
 
           <p class="text-xs leading-relaxed pt-0.5" style="color: var(--text-secondary);">
-            Scan QR Code untuk mengunduh file ini langsung dari Google Drive.
+            Scan QR Code di samping untuk mengunduh file ini langsung dari Google Drive.
           </p>
 
           <div class="pt-1.5">
@@ -886,12 +1519,13 @@
      */
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzU_xWUZIexacUOgeT2LniDZWsliwW7Lqx7H5BeA34R2jJB9RjDsov8W442XstVq6nM/exec";
     const REQUIRED_ACCESS_CODE = "NAWAINUN";
-    const AUTO_RETURN_SECONDS = 60; // 1 menit (hanya aktif jika ada file baru masuk)
 
     // Application State
     const state = {
       theme: 'dark',
       viewMode: 'preview', // 'preview' | 'gallery'
+      isPortraitMode: false,
+      isPortraitTopBarOpen: false,
       vendorName: '@nawcekrek Photobooth & Videobooth',
       eventName: 'Wedding Nawan & Ainun',
       rootFolderUrl: '',
@@ -905,11 +1539,16 @@
       subfolders: [],
       files: [],
       currentIndex: -1,
-      autoReturnDeadline: null,
+      lastInteractionTime: Date.now(),
       hasUnseenNewFile: false,
       isMuted: false,
       pollTimer: null,
       idleCheckTimer: null,
+      isFetching: false,
+      sessionId: 0,
+      lastGallerySig: '',
+      qrFileInstance: null,
+      qrFolderInstance: null,
       isFolderModalOpen: false,
       demoCounter: 6
     };
@@ -1091,7 +1730,13 @@
       filesCountLabel: document.getElementById('filesCountLabel'),
       galleryFilesGrid: document.getElementById('galleryFilesGrid'),
 
+      stationHeader: document.getElementById('stationHeader'),
+      portraitTopTab: document.getElementById('portraitTopTab'),
+      btnTogglePortrait: document.getElementById('btnTogglePortrait'),
+      portraitBtnLabel: document.getElementById('portraitBtnLabel'),
+
       mediaStage: document.getElementById('mediaStage'),
+      mediaAmbientBackdrop: document.getElementById('mediaAmbientBackdrop'),
       mediaContainer: document.getElementById('mediaContainer'),
       btnPrev: document.getElementById('btnPrev'),
       btnNext: document.getElementById('btnNext'),
@@ -1099,10 +1744,17 @@
       iconSoundOn: document.getElementById('iconSoundOn'),
       iconSoundOff: document.getElementById('iconSoundOff'),
       soundLabel: document.getElementById('soundLabel'),
+      fileCounterPill: document.getElementById('fileCounterPill'),
       fileCounterText: document.getElementById('fileCounterText'),
       latestBadge: document.getElementById('latestBadge'),
 
+      qrOverlayCard: document.getElementById('qrOverlayCard'),
+      qrCanvasFrame: document.getElementById('qrCanvasFrame'),
       qrFileCanvas: document.getElementById('qr-file-canvas'),
+      qrPortraitBadge: document.getElementById('qrPortraitBadge'),
+      qrPortraitNum: document.getElementById('qrPortraitNum'),
+      qrPortraitFileName: document.getElementById('qrPortraitFileName'),
+      btnCopyFileLinkPortrait: document.getElementById('btnCopyFileLinkPortrait'),
       sidebarMediaBadge: document.getElementById('sidebarMediaBadge'),
       sidebarNumberBadge: document.getElementById('sidebarNumberBadge'),
       sidebarFileName: document.getElementById('sidebarFileName'),
@@ -1120,8 +1772,6 @@
       modalFolderCaption: document.getElementById('modalFolderCaption'),
 
       dynamicIsland: document.getElementById('dynamicIsland'),
-      islandPing: document.getElementById('islandPing'),
-      islandDot: document.getElementById('islandDot'),
       islandText: document.getElementById('islandText'),
       btnJumpLatest: document.getElementById('btnJumpLatest'),
 
@@ -1131,16 +1781,36 @@
     };
 
     /* ========================================================================
+       SAFE STORAGE HELPERS (PRIVATE / RESTRICTED BROWSER SAFE)
+       ======================================================================== */
+    function safeStorageGet(key, fallback = '') {
+      try {
+        const val = localStorage.getItem(key);
+        return val === null ? fallback : val;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (_) {}
+    }
+
+    /* ========================================================================
        INITIALIZATION
        ======================================================================== */
     function init() {
-      const savedTheme = localStorage.getItem('lss_theme') || 'dark';
-      const savedVendor = localStorage.getItem('lss_vendor') || '';
-      const savedEvent = localStorage.getItem('lss_event') || '';
-      const savedDrive = localStorage.getItem('lss_drive') || '';
-      const savedGas = localStorage.getItem('lss_gas_url') || DEFAULT_GAS_URL;
+      const savedTheme = safeStorageGet('lss_theme', 'dark');
+      const savedVendor = safeStorageGet('lss_vendor', '');
+      const savedEvent = safeStorageGet('lss_event', '');
+      const savedDrive = safeStorageGet('lss_drive', '');
+      const savedGas = safeStorageGet('lss_gas_url', DEFAULT_GAS_URL);
+      const savedPortrait = safeStorageGet('lss_portrait_mode', 'false') === 'true';
 
       setTheme(savedTheme);
+      setPortraitMode(savedPortrait, { silent: true });
       els.inputVendor.value = savedVendor;
       els.inputEvent.value = savedEvent;
       els.inputDriveLink.value = savedDrive;
@@ -1148,6 +1818,80 @@
       updateGasStatusBadge();
 
       bindEvents();
+    }
+
+    /* ========================================================================
+       PORTRAIT FULLSCREEN MODE & COLLAPSIBLE TOP TAB CONTROLLER
+       ======================================================================== */
+    function updatePortraitHeaderHeightVar() {
+      if (!els.stationHeader) return;
+      const rect = els.stationHeader.getBoundingClientRect();
+      if (rect.height > 0) {
+        const h = `${Math.ceil(rect.height)}px`;
+        els.stationScreen.style.setProperty('--portrait-header-h', h);
+        document.body.style.setProperty('--portrait-header-h', h);
+      }
+    }
+
+    function setPortraitTopBarOpen(isOpen) {
+      state.isPortraitTopBarOpen = Boolean(isOpen) && state.isPortraitMode;
+      if (state.isPortraitTopBarOpen) {
+        updatePortraitHeaderHeightVar();
+        els.stationScreen.classList.add('topbar-open');
+        document.body.classList.add('portrait-topbar-open');
+        els.portraitTopTab.setAttribute('aria-expanded', 'true');
+        requestAnimationFrame(updatePortraitHeaderHeightVar);
+      } else {
+        els.stationScreen.classList.remove('topbar-open');
+        document.body.classList.remove('portrait-topbar-open');
+        els.portraitTopTab.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function togglePortraitTopBar() {
+      if (!state.isPortraitMode) return;
+      setPortraitTopBarOpen(!state.isPortraitTopBarOpen);
+    }
+
+    function setPortraitMode(enabled, options = {}) {
+      const { silent = false } = options;
+      state.isPortraitMode = Boolean(enabled);
+      safeStorageSet('lss_portrait_mode', state.isPortraitMode ? 'true' : 'false');
+
+      if (state.isPortraitMode) {
+        els.stationScreen.classList.add('portrait-mode');
+        // Only shift toast/body class when station screen is visible
+        if (!els.stationScreen.classList.contains('screen-hidden')) {
+          document.body.classList.add('in-portrait');
+        }
+        els.btnTogglePortrait.classList.add('btn-portrait-active');
+        els.btnTogglePortrait.setAttribute('aria-pressed', 'true');
+        els.btnTogglePortrait.title = 'Keluar Mode Potrait';
+        if (els.portraitBtnLabel) els.portraitBtnLabel.textContent = 'Normal';
+
+        // Default to fullscreen preview & collapse top bar into small pill tab
+        if (state.viewMode !== 'preview' && !silent) {
+          setViewMode('preview');
+        }
+        setPortraitTopBarOpen(false);
+        updatePortraitHeaderHeightVar();
+
+        if (!silent) {
+          showToast('Mode Potrait aktif — ketuk tab kecil di atas untuk menu');
+        }
+      } else {
+        setPortraitTopBarOpen(false);
+        els.stationScreen.classList.remove('portrait-mode');
+        document.body.classList.remove('in-portrait');
+        els.btnTogglePortrait.classList.remove('btn-portrait-active');
+        els.btnTogglePortrait.setAttribute('aria-pressed', 'false');
+        els.btnTogglePortrait.title = 'Mode Potrait Fullscreen';
+        if (els.portraitBtnLabel) els.portraitBtnLabel.textContent = 'Potrait';
+
+        if (!silent) {
+          showToast('Kembali ke tampilan normal');
+        }
+      }
     }
 
     function isAccessCodeValid() {
@@ -1177,11 +1921,11 @@
     function showToast(message) {
       els.toastPill.textContent = message;
       els.toastPill.classList.remove('opacity-0', 'translate-y-4');
-      els.toastPill.classList.add('opacity-100', 'translate-y-0');
+      els.toastPill.classList.add('opacity-100', 'translate-y-0', 'toast-visible');
       clearTimeout(els.toastPill._timer);
       els.toastPill._timer = setTimeout(() => {
         els.toastPill.classList.add('opacity-0', 'translate-y-4');
-        els.toastPill.classList.remove('opacity-100', 'translate-y-0');
+        els.toastPill.classList.remove('opacity-100', 'translate-y-0', 'toast-visible');
       }, 2400);
     }
 
@@ -1190,7 +1934,7 @@
        ======================================================================== */
     function setTheme(mode) {
       state.theme = mode;
-      localStorage.setItem('lss_theme', mode);
+      safeStorageSet('lss_theme', mode);
 
       if (mode === 'dark') {
         document.documentElement.classList.add('dark');
@@ -1236,7 +1980,6 @@
           renderEmptyFolderState();
         }
       }
-      syncNotificationBanner();
     }
 
     /* ========================================================================
@@ -1290,16 +2033,16 @@
         return;
       }
 
-      if (!gasUrl || !gasUrl.startsWith('https://')) {
+      if (!gasUrl || !gasUrl.startsWith('https://script.google.com/')) {
         els.gasConfigPanel.classList.remove('hidden');
-        showSetupError('Silakan masukkan URL Web App Google Apps Script pada pengaturan di atas.');
+        showSetupError('URL Web App Google Apps Script tidak valid (harus diawali https://script.google.com/).');
         return;
       }
 
-      localStorage.setItem('lss_vendor', vendor);
-      localStorage.setItem('lss_event', eventName);
-      localStorage.setItem('lss_drive', driveLink);
-      localStorage.setItem('lss_gas_url', gasUrl);
+      safeStorageSet('lss_vendor', vendor);
+      safeStorageSet('lss_event', eventName);
+      safeStorageSet('lss_drive', driveLink);
+      safeStorageSet('lss_gas_url', gasUrl);
 
       const fullFolderUrl = driveLink.startsWith('http') ? driveLink : `https://drive.google.com/drive/folders/${folderId}`;
 
@@ -1317,7 +2060,6 @@
       state.files = [];
       state.currentIndex = -1;
       state.hasUnseenNewFile = false;
-      state.autoReturnDeadline = null;
 
       els.btnDemoAddFile.classList.add('hidden');
       els.btnDemoAddFile.classList.remove('inline-flex');
@@ -1352,7 +2094,6 @@
       state.files = [...DEMO_ROOT_DATA.files];
       state.currentIndex = state.files.length - 1;
       state.hasUnseenNewFile = false;
-      state.autoReturnDeadline = null;
       state.demoCounter = 6;
 
       els.btnDemoAddFile.classList.remove('hidden');
@@ -1391,6 +2132,10 @@
     }
 
     function launchStationUI() {
+      state.sessionId++;
+      if (state.isPortraitMode) {
+        document.body.classList.add('in-portrait');
+      }
       requestAppFullscreen();
 
       els.displayEventName.textContent = state.eventName;
@@ -1402,22 +2147,33 @@
       els.stationScreen.classList.remove('screen-hidden');
       els.stationScreen.classList.add('screen-visible');
 
-      hideDynamicIsland();
+      recordUserInteraction();
       updateBreadcrumbUI();
       updateGalleryCountBadge();
       renderActiveFolderQR();
+      if (state.isPortraitMode) {
+        setPortraitTopBarOpen(false);
+        requestAnimationFrame(updatePortraitHeaderHeightVar);
+      }
     }
 
     function returnToSetup() {
+      state.sessionId++;
+      state.isFetching = false;
+      state.lastGallerySig = '';
       stopTimers();
       closeFolderQrModal();
       hideDynamicIsland();
+      setPortraitTopBarOpen(false);
+      document.body.classList.remove('in-portrait');
+      clearFileQrAndMeta();
 
       const activeVideo = els.mediaContainer.querySelector('video');
       if (activeVideo) {
         activeVideo.pause();
         activeVideo.src = '';
       }
+      if (els.mediaAmbientBackdrop) els.mediaAmbientBackdrop.innerHTML = '';
 
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
@@ -1467,11 +2223,12 @@
       state.files = [];
       state.currentIndex = -1;
       state.hasUnseenNewFile = false;
-      state.autoReturnDeadline = null;
+      state.lastGallerySig = '';
       hideDynamicIsland();
 
       updateBreadcrumbUI();
       renderActiveFolderQR();
+      clearFileQrAndMeta();
 
       if (state.isDemoMode) {
         state.subfolders = [];
@@ -1487,13 +2244,14 @@
         }
         showToast(`Membuka subfolder: ${subfolder.name}`);
       } else {
+        // Show loading state in gallery/preview and fetch immediately
         if (state.viewMode === 'gallery') {
           els.gallerySubfoldersSection.classList.add('hidden');
           els.galleryFilesGrid.innerHTML = `<div class="col-span-full py-12 text-center text-xs font-medium opacity-70">Memuat isi folder "${escapeHtml(subfolder.name)}"...</div>`;
         } else {
           els.mediaContainer.innerHTML = `<div class="text-center p-6 text-xs font-medium opacity-75">Memuat folder "${escapeHtml(subfolder.name)}"...</div>`;
         }
-        fetchDriveFiles();
+        triggerImmediatePoll();
       }
     }
 
@@ -1509,11 +2267,12 @@
       state.files = [];
       state.currentIndex = -1;
       state.hasUnseenNewFile = false;
-      state.autoReturnDeadline = null;
+      state.lastGallerySig = '';
       hideDynamicIsland();
 
       updateBreadcrumbUI();
       renderActiveFolderQR();
+      clearFileQrAndMeta();
 
       if (state.isDemoMode) {
         if (target.id === 'demo-root') {
@@ -1533,7 +2292,7 @@
           renderEmptyFolderState();
         }
       } else {
-        fetchDriveFiles();
+        triggerImmediatePoll();
       }
     }
 
@@ -1571,13 +2330,26 @@
     }
 
     /* ========================================================================
-       GOOGLE APPS SCRIPT POLLING & CONDITIONAL 1-MINUTE AUTO-RETURN
+       GOOGLE APPS SCRIPT POLLING (NO-OVERLAP, SUBFOLDERS + ALL FILES) & 30s IDLE
        ======================================================================== */
     function startPollingDrive() {
       stopTimers();
-      fetchDriveFiles();
-      state.pollTimer = setInterval(fetchDriveFiles, 6000);
       startIdleWatcher();
+      triggerImmediatePoll();
+    }
+
+    function triggerImmediatePoll() {
+      if (state.pollTimer) {
+        clearTimeout(state.pollTimer);
+        state.pollTimer = null;
+      }
+      fetchDriveFiles({ force: true });
+    }
+
+    function scheduleNextPoll(sessionSnapshot) {
+      if (state.pollTimer) clearTimeout(state.pollTimer);
+      if (state.isDemoMode || state.sessionId !== sessionSnapshot) return;
+      state.pollTimer = setTimeout(() => fetchDriveFiles(), 6000);
     }
 
     function startIdleWatcher() {
@@ -1586,8 +2358,20 @@
     }
 
     function stopTimers() {
-      if (state.pollTimer) clearInterval(state.pollTimer);
-      if (state.idleCheckTimer) clearInterval(state.idleCheckTimer);
+      if (state.pollTimer) {
+        clearTimeout(state.pollTimer);
+        state.pollTimer = null;
+      }
+      if (state.idleCheckTimer) {
+        clearInterval(state.idleCheckTimer);
+        state.idleCheckTimer = null;
+      }
+    }
+
+    function getListSignature(subfolders, files) {
+      const subSig = subfolders.map(s => `${s.id}:${s.name}`).join('|');
+      const fileSig = files.map(f => `${f.id}:${f.name}:${f.size || 0}`).join('|');
+      return `${subSig}##${fileSig}`;
     }
 
     function fetchDriveFilesJsonp(url) {
@@ -1628,9 +2412,13 @@
       return Number.isNaN(ms) ? 0 : ms;
     }
 
-    async function fetchDriveFiles() {
+    async function fetchDriveFiles(options = {}) {
       if (state.isDemoMode) return;
+      if (state.isFetching && !options.force) return;
+
       const requestedFolderId = state.currentFolderId;
+      const sessionSnapshot = state.sessionId;
+      state.isFetching = true;
 
       try {
         const endpoint = `${state.gasUrl}?folderId=${encodeURIComponent(requestedFolderId)}&_t=${Date.now()}`;
@@ -1644,7 +2432,8 @@
           data = await fetchDriveFilesJsonp(endpoint);
         }
 
-        if (state.currentFolderId !== requestedFolderId) return;
+        // Ignore stale response if user switched folders or exited station while fetching
+        if (state.sessionId !== sessionSnapshot || state.currentFolderId !== requestedFolderId) return;
 
         if (data && (data.error || data.status === 'error')) {
           throw new Error(data.error || data.message || 'Apps Script error');
@@ -1656,24 +2445,32 @@
         incomingFiles.sort((a, b) => getFileTimestamp(a) - getFileTimestamp(b));
 
         const prevFileCount = state.files.length;
-        const prevSubCount = state.subfolders.length;
         const prevLatestId = prevFileCount > 0 ? state.files[prevFileCount - 1].id : null;
+        const prevCurrentFile = (state.currentIndex >= 0 && state.files[state.currentIndex]) ? state.files[state.currentIndex] : null;
+        const prevCurrentId = prevCurrentFile ? prevCurrentFile.id : null;
         const newLatestId = incomingFiles.length > 0 ? incomingFiles[incomingFiles.length - 1].id : null;
+        const nextSig = getListSignature(incomingSubfolders, incomingFiles);
+        const listChanged = nextSig !== state.lastGallerySig;
 
         state.subfolders = incomingSubfolders;
         state.files = incomingFiles;
+        state.lastGallerySig = nextSig;
         updateGalleryCountBadge();
 
+        // If folder has ONLY subfolders and 0 files at root, automatically show Gallery Grid
         if (prevFileCount === 0 && incomingFiles.length === 0 && incomingSubfolders.length > 0 && state.viewMode === 'preview') {
           setViewMode('gallery');
           return;
         }
 
-        if (state.viewMode === 'gallery' && (incomingFiles.length !== prevFileCount || incomingSubfolders.length !== prevSubCount)) {
+        if (state.viewMode === 'gallery' && listChanged) {
           renderGalleryGrid();
         }
 
         if (incomingFiles.length === 0) {
+          state.currentIndex = -1;
+          state.hasUnseenNewFile = false;
+          hideDynamicIsland();
           if (state.viewMode === 'preview') renderEmptyFolderState();
           return;
         }
@@ -1681,110 +2478,126 @@
         if (prevFileCount === 0) {
           state.currentIndex = state.files.length - 1;
           state.hasUnseenNewFile = false;
-          state.autoReturnDeadline = null;
-          hideDynamicIsland();
+          recordUserInteraction();
           if (state.viewMode === 'preview') renderCurrentMedia('appear');
           return;
         }
 
+        // Preserve current file position safely if earlier files were deleted, or clamp if deleted
+        let currentWasDeleted = false;
+        if (prevCurrentId) {
+          const foundIdx = incomingFiles.findIndex(f => f.id === prevCurrentId);
+          if (foundIdx >= 0) {
+            state.currentIndex = foundIdx;
+          } else {
+            currentWasDeleted = true;
+            state.currentIndex = Math.min(Math.max(0, state.currentIndex), incomingFiles.length - 1);
+          }
+        } else {
+          state.currentIndex = Math.min(Math.max(0, state.currentIndex), incomingFiles.length - 1);
+        }
+
         if (newLatestId !== prevLatestId || incomingFiles.length > prevFileCount) {
-          handleNewFilesArrival(prevFileCount);
+          handleNewFilesArrival(prevFileCount, prevCurrentId === prevLatestId);
+        } else if (currentWasDeleted) {
+          if (state.viewMode === 'preview') {
+            renderCurrentMedia('appear');
+          } else {
+            updateNavControls();
+          }
+        } else if (listChanged) {
+          updateNavControls();
         }
       } catch (err) {
         console.warn('Sync warning:', err);
+      } finally {
+        if (state.sessionId === sessionSnapshot && state.currentFolderId === requestedFolderId) {
+          state.isFetching = false;
+        }
+        scheduleNextPoll(sessionSnapshot);
       }
     }
 
-    function handleNewFilesArrival(prevCount) {
-      const isAtPreviousLatest = state.currentIndex >= prevCount - 1;
+    function handleNewFilesArrival(prevCount, wasAtPreviousLatest = null) {
+      const isAtPreviousLatest = wasAtPreviousLatest !== null
+        ? wasAtPreviousLatest
+        : state.currentIndex >= prevCount - 1;
+      const idleSeconds = (Date.now() - state.lastInteractionTime) / 1000;
+      const activeVideo = els.mediaContainer.querySelector('video');
+      const isWatchingVideo = state.viewMode === 'preview' && activeVideo && !activeVideo.paused && !activeVideo.ended;
 
-      if (isAtPreviousLatest) {
-        // Pengguna sedang melihat file terakhir -> langsung tampilkan file terbaru
+      if ((isAtPreviousLatest && state.viewMode === 'preview' && !isWatchingVideo) || (idleSeconds >= 30 && state.viewMode === 'preview' && !isWatchingVideo)) {
         state.currentIndex = state.files.length - 1;
         state.hasUnseenNewFile = false;
-        state.autoReturnDeadline = null;
         hideDynamicIsland();
-        if (state.viewMode === 'preview') renderCurrentMedia('next');
+        renderCurrentMedia('next');
       } else {
-        // Pengguna sedang membuka file lama & ada file baru masuk -> mulai hitung mundur 1 menit (60d)
         state.hasUnseenNewFile = true;
-        state.autoReturnDeadline = Date.now() + (AUTO_RETURN_SECONDS * 1000);
-        syncNotificationBanner();
+        if (state.viewMode === 'gallery' || isWatchingVideo) {
+          showDynamicIsland('File baru masuk! Ketuk untuk melihat');
+        } else {
+          const remaining = Math.max(1, Math.ceil(30 - idleSeconds));
+          showDynamicIsland(`File baru masuk! Otomatis tampil dalam ${remaining}d`);
+        }
         updateNavControls();
       }
     }
 
     function recordUserInteraction() {
-      // Jika ada file baru yang masuk dan pengguna masih menavigasi file lama, reset hitung mundur 1 menit
-      if (state.hasUnseenNewFile) {
-        state.autoReturnDeadline = Date.now() + (AUTO_RETURN_SECONDS * 1000);
-      }
-      syncNotificationBanner();
-    }
-
-    function syncNotificationBanner() {
-      if (state.files.length <= 1) {
-        hideDynamicIsland();
-        return;
-      }
-
-      const isViewingOlder = state.currentIndex >= 0 && state.currentIndex < state.files.length - 1;
-
-      if (!isViewingOlder && !state.hasUnseenNewFile) {
-        state.hasUnseenNewFile = false;
-        state.autoReturnDeadline = null;
-        hideDynamicIsland();
-        return;
-      }
-
-      if (state.hasUnseenNewFile) {
-        // Kondisi 1: Ada file baru masuk -> tampilkan hitung mundur 1 menit + tombol Lihat Terbaru
-        const deadline = state.autoReturnDeadline || (Date.now() + AUTO_RETURN_SECONDS * 1000);
-        const remaining = Math.max(1, Math.ceil((deadline - Date.now()) / 1000));
-        els.islandPing.classList.remove('hidden');
-        els.islandDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500';
-        showDynamicIsland(`File baru masuk! Auto-kembali ke file terbaru dalam ${remaining}d`);
-      } else if (isViewingOlder) {
-        // Kondisi 2: Tidak ada file baru masuk -> tidak auto-kembali walau lewat 1 menit, tapi notifikasi + tombol tetap tampil
-        els.islandPing.classList.add('hidden');
-        els.islandDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500';
-        showDynamicIsland(`Menampilkan file lama (#${state.currentIndex + 1} dari ${state.files.length})`);
+      state.lastInteractionTime = Date.now();
+      const isViewingOlder = state.files.length > 1 && state.currentIndex < state.files.length - 1;
+      if (isViewingOlder && state.viewMode === 'preview') {
+        const prefix = state.hasUnseenNewFile ? 'File baru masuk! ' : '';
+        showDynamicIsland(`${prefix}Auto-kembali ke file terbaru dalam 30d`);
       }
     }
 
     function checkIdleTimerTick() {
       if (state.files.length <= 1) return;
+      if (state.viewMode === 'gallery') {
+        // Don't yank guest away while browsing Gallery Grid; keep notification if new file arrived
+        if (state.hasUnseenNewFile) {
+          showDynamicIsland('File baru masuk! Ketuk untuk melihat');
+        }
+        return;
+      }
 
-      const isViewingOlder = state.currentIndex >= 0 && state.currentIndex < state.files.length - 1;
-      if (!isViewingOlder && !state.hasUnseenNewFile) {
+      const isViewingOlder = state.currentIndex < state.files.length - 1;
+      if (!isViewingOlder) {
         state.hasUnseenNewFile = false;
-        state.autoReturnDeadline = null;
         hideDynamicIsland();
         return;
       }
 
-      // Hanya kembalikan otomatis ke file terbaru setelah 1 menit JIKA ada file baru yang masuk
-      if (state.hasUnseenNewFile && state.autoReturnDeadline) {
-        const remaining = Math.ceil((state.autoReturnDeadline - Date.now()) / 1000);
-        if (remaining <= 0) {
-          jumpToLatestFile();
+      // Pause idle countdown while guest is actively watching a video
+      const activeVideo = els.mediaContainer.querySelector('video');
+      if (activeVideo && !activeVideo.paused && !activeVideo.ended) {
+        state.lastInteractionTime = Date.now();
+        if (state.hasUnseenNewFile) {
+          showDynamicIsland('File baru masuk! Ketuk untuk melihat');
         } else {
-          els.islandPing.classList.remove('hidden');
-          els.islandDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500';
-          showDynamicIsland(`File baru masuk! Auto-kembali ke file terbaru dalam ${remaining}d`);
+          hideDynamicIsland();
         }
-      } else if (isViewingOlder) {
-        // Tidak ada file baru masuk: pertahankan pop-up notifikasi tanpa auto-kembali
-        syncNotificationBanner();
+        return;
+      }
+
+      const idleSeconds = (Date.now() - state.lastInteractionTime) / 1000;
+      const remaining = Math.ceil(30 - idleSeconds);
+
+      if (remaining <= 0) {
+        jumpToLatestFile();
+      } else {
+        const prefix = state.hasUnseenNewFile ? 'File baru masuk! ' : '';
+        showDynamicIsland(`${prefix}Auto-kembali ke file terbaru dalam ${remaining}d`);
       }
     }
 
     function jumpToLatestFile() {
       if (state.files.length === 0) return;
       state.hasUnseenNewFile = false;
-      state.autoReturnDeadline = null;
       hideDynamicIsland();
       state.currentIndex = state.files.length - 1;
+      state.lastInteractionTime = Date.now();
       if (state.viewMode !== 'preview') {
         setViewMode('preview');
       } else {
@@ -1812,7 +2625,10 @@
       const extMatch = file.name ? file.name.match(/\.([a-zA-Z0-9]{1,6})$/) : null;
       const ext = extMatch ? extMatch[1].toUpperCase() : 'FILE';
 
-      if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|heic|raw|cr2|nef|arw)$/i.test(name)) {
+      if (/\.(raw|cr2|nef|arw|dng|orf|rw2)$/i.test(name)) {
+        return { kind: 'other', label: 'RAW', ext, color: 'text-indigo-500 bg-indigo-500/15' };
+      }
+      if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|heic|avif|bmp)$/i.test(name)) {
         return { kind: 'image', label: 'Foto', ext, color: 'text-blue-500 bg-blue-500/15' };
       }
       if (mime.startsWith('video/') || /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(name)) {
@@ -1886,7 +2702,7 @@
         els.gallerySubfoldersSection.classList.add('hidden');
       }
 
-      // 2. Render All Files
+      // 2. Render All Files (Newest First in Gallery for fast access, or chronological with badge)
       if (state.files.length === 0) {
         els.galleryFilesGrid.innerHTML = `
           <div class="col-span-full py-12 text-center">
@@ -1897,6 +2713,7 @@
         return;
       }
 
+      // Display newest items at the top of the scrollable gallery grid
       const reversedFiles = state.files.map((f, originalIndex) => ({ f, originalIndex })).reverse();
 
       els.galleryFilesGrid.innerHTML = reversedFiles.map(({ f, originalIndex }) => {
@@ -1958,13 +2775,9 @@
         card.addEventListener('click', () => {
           const idx = Number(card.dataset.fileIdx);
           state.currentIndex = idx;
-          if (idx === state.files.length - 1) {
-            state.hasUnseenNewFile = false;
-            state.autoReturnDeadline = null;
-          } else {
-            recordUserInteraction();
-          }
+          recordUserInteraction();
           setViewMode('preview');
+          if (state.isPortraitMode) setPortraitTopBarOpen(false);
         });
       });
     }
@@ -1985,7 +2798,6 @@
         state.currentIndex++;
         if (state.currentIndex === state.files.length - 1) {
           state.hasUnseenNewFile = false;
-          state.autoReturnDeadline = null;
           hideDynamicIsland();
         } else {
           recordUserInteraction();
@@ -2020,7 +2832,65 @@
     /* ========================================================================
        SINGLE MEDIA RENDERER (SUPPORTS PHOTO, VIDEO & ANY FILE TYPE)
        ======================================================================== */
+    function clearFileQrAndMeta() {
+      state.qrFileInstance = null;
+      if (els.qrFileCanvas) {
+        const ctx = els.qrFileCanvas.getContext('2d');
+        if (ctx) ctx.clearRect(0, 0, els.qrFileCanvas.width, els.qrFileCanvas.height);
+      }
+      els.sidebarMediaBadge.textContent = '-';
+      els.sidebarNumberBadge.textContent = '-';
+      els.sidebarFileName.textContent = 'Menunggu File...';
+      els.sidebarFileMeta.textContent = '-';
+      els.btnCopyFileLink.dataset.url = '';
+      if (els.qrPortraitBadge) els.qrPortraitBadge.textContent = 'Scan';
+      if (els.qrPortraitNum) els.qrPortraitNum.textContent = '-';
+      if (els.qrPortraitFileName) els.qrPortraitFileName.textContent = 'Menunggu File...';
+      if (els.btnCopyFileLinkPortrait) els.btnCopyFileLinkPortrait.dataset.url = '';
+      els.btnMuteToggle.classList.add('hidden');
+      els.btnMuteToggle.classList.remove('flex');
+    }
+
+    function renderMediaFallbackCard(file, info, fileDriveUrl, animClass, noteText) {
+      const sizeStr = formatFileSize(file.size);
+      return `
+        <div class="${animClass} apple-glass-elevated max-w-md w-full rounded-3xl p-7 text-center space-y-4 mx-4">
+          <div class="w-20 h-20 rounded-3xl mx-auto ${info.color} flex items-center justify-center font-mono font-extrabold text-xl shadow-inner">
+            ${escapeHtml(info.ext)}
+          </div>
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2" style="background: var(--bg-subtle); color: var(--accent-blue);">
+              File ${escapeHtml(info.label)}
+            </span>
+            <h3 class="text-base sm:text-lg font-bold break-words">${escapeHtml(file.name)}</h3>
+            ${sizeStr ? `<p class="text-xs font-mono mt-1 opacity-65">Ukuran: ${sizeStr}</p>` : ''}
+          </div>
+          <p class="text-xs leading-relaxed opacity-75">
+            ${escapeHtml(noteText || 'Scan QR Code dengan kamera HP untuk langsung membuka atau mengunduh file ini dari Google Drive.')}
+          </p>
+          <a
+            href="${fileDriveUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="apple-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-[#007AFF] text-white text-xs font-semibold shadow-md"
+          >
+            <span>Buka di Google Drive</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+      `;
+    }
+
     function renderEmptyFolderState() {
+      const oldVideo = els.mediaContainer.querySelector('video');
+      if (oldVideo) {
+        oldVideo.pause();
+        oldVideo.src = '';
+      }
+      clearFileQrAndMeta();
+      if (els.mediaAmbientBackdrop) els.mediaAmbientBackdrop.innerHTML = '';
       els.mediaContainer.innerHTML = `
         <div class="text-center p-6 max-w-sm anim-appear">
           <div class="w-14 h-14 rounded-3xl mx-auto mb-4 flex items-center justify-center" style="background: var(--bg-subtle);">
@@ -2057,6 +2927,15 @@
       const timeStr = formatTimestamp(file.createdTime || file.createdAt);
       els.sidebarFileMeta.textContent = [timeStr, sizeStr].filter(Boolean).join(' • ') || '-';
       els.btnCopyFileLink.dataset.url = fileDriveUrl;
+
+      // Sync Portrait Mode compact QR overlay details
+      if (els.qrPortraitBadge) els.qrPortraitBadge.textContent = info.label;
+      if (els.qrPortraitNum) els.qrPortraitNum.textContent = `#${state.currentIndex + 1}`;
+      if (els.qrPortraitFileName) els.qrPortraitFileName.textContent = file.name;
+      if (els.btnCopyFileLinkPortrait) els.btnCopyFileLinkPortrait.dataset.url = fileDriveUrl;
+
+      // Clear ambient photo backdrop before rendering new media
+      if (els.mediaAmbientBackdrop) els.mediaAmbientBackdrop.innerHTML = '';
 
       // Clean up old video
       const oldVideo = els.mediaContainer.querySelector('video');
@@ -2107,6 +2986,16 @@
                 class="${animClass} w-full h-full rounded-2xl sm:rounded-3xl border-0 shadow-xl"
               ></iframe>
             `;
+          } else {
+            els.btnMuteToggle.classList.add('hidden');
+            els.btnMuteToggle.classList.remove('flex');
+            els.mediaContainer.innerHTML = renderMediaFallbackCard(
+              file,
+              info,
+              fileDriveUrl,
+              animClass,
+              'Video gagal dimuat pada browser ini. Scan QR atau buka langsung di Google Drive.'
+            );
           }
         });
 
@@ -2129,12 +3018,35 @@
         imgEl.className = `${animClass} max-w-full max-h-full w-auto h-auto rounded-2xl sm:rounded-3xl object-contain shadow-2xl`;
 
         let triedFallback = false;
+        let backdropImg = null;
         imgEl.onerror = () => {
-          if (!triedFallback) {
+          if (!triedFallback && fallbackImgUrl !== primaryImgUrl) {
             triedFallback = true;
             imgEl.src = fallbackImgUrl;
+            if (backdropImg) backdropImg.src = fallbackImgUrl;
+          } else {
+            if (backdropImg && backdropImg.parentNode) backdropImg.parentNode.removeChild(backdropImg);
+            els.mediaContainer.innerHTML = renderMediaFallbackCard(
+              file,
+              info,
+              fileDriveUrl,
+              animClass,
+              'Preview gambar tidak dapat dimuat langsung. Scan QR Code untuk membuka atau mengunduh dari Google Drive.'
+            );
           }
         };
+
+        // Matching blurred ambient backdrop for edge-to-edge full-screen portrait aesthetic
+        if (els.mediaAmbientBackdrop) {
+          backdropImg = document.createElement('img');
+          backdropImg.src = primaryImgUrl;
+          backdropImg.alt = '';
+          backdropImg.draggable = false;
+          backdropImg.style.opacity = '0';
+          backdropImg.onload = () => { backdropImg.style.opacity = ''; };
+          backdropImg.onerror = () => { backdropImg.style.opacity = '0'; };
+          els.mediaAmbientBackdrop.appendChild(backdropImg);
+        }
 
         els.mediaContainer.appendChild(imgEl);
       } else {
@@ -2151,34 +3063,7 @@
             ></iframe>
           `;
         } else {
-          els.mediaContainer.innerHTML = `
-            <div class="${animClass} apple-glass-elevated max-w-md w-full rounded-3xl p-7 text-center space-y-4">
-              <div class="w-20 h-20 rounded-3xl mx-auto ${info.color} flex items-center justify-center font-mono font-extrabold text-xl shadow-inner">
-                ${escapeHtml(info.ext)}
-              </div>
-              <div>
-                <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-2" style="background: var(--bg-subtle); color: var(--accent-blue);">
-                  File ${escapeHtml(info.label)}
-                </span>
-                <h3 class="text-base sm:text-lg font-bold break-words">${escapeHtml(file.name)}</h3>
-                ${sizeStr ? `<p class="text-xs font-mono mt-1 opacity-65">Ukuran: ${sizeStr}</p>` : ''}
-              </div>
-              <p class="text-xs leading-relaxed opacity-75">
-                Scan QR Code dengan kamera HP untuk langsung membuka atau mengunduh file ini dari Google Drive.
-              </p>
-              <a
-                href="${fileDriveUrl}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="apple-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-[#007AFF] text-white text-xs font-semibold shadow-md"
-              >
-                <span>Buka di Google Drive</span>
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-            </div>
-          `;
+          els.mediaContainer.innerHTML = renderMediaFallbackCard(file, info, fileDriveUrl, animClass);
         }
       }
     }
@@ -2227,12 +3112,22 @@
     }
 
     /* ========================================================================
-       SINGLE-CANVAS QR CODE RENDERER (STRICTLY ONE QR CODE)
+       SINGLE-CANVAS QR CODE RENDERER (INSTANCE REUSED — ZERO MEMORY CHURN)
        ======================================================================== */
     function renderSingleCanvasQR(canvasEl, url, size = 320) {
-      if (!canvasEl || !url) return;
+      if (!canvasEl || !url || typeof QRious === 'undefined') return;
       try {
-        new QRious({
+        const instanceKey = canvasEl === els.qrFileCanvas
+          ? 'qrFileInstance'
+          : (canvasEl === els.qrFolderCanvas ? 'qrFolderInstance' : null);
+
+        if (instanceKey && state[instanceKey]) {
+          state[instanceKey].value = url;
+          state[instanceKey].size = size;
+          return;
+        }
+
+        const qr = new QRious({
           element: canvasEl,
           value: url,
           size: size,
@@ -2240,6 +3135,8 @@
           foreground: '#000000',
           level: 'M'
         });
+
+        if (instanceKey) state[instanceKey] = qr;
       } catch (err) {
         console.error('QR render error:', err);
       }
@@ -2278,17 +3175,26 @@
       els.folderQrModal.classList.remove('is-open');
     }
 
-    function copyTextToClipboard(text) {
+    async function copyTextToClipboard(text) {
       if (!text) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showToast('Link file berhasil disalin!');
+          return;
+        }
+      } catch (_) {}
+
       const tempInput = document.createElement('textarea');
       tempInput.value = text;
+      tempInput.setAttribute('readonly', '');
       tempInput.style.position = 'fixed';
       tempInput.style.opacity = '0';
       document.body.appendChild(tempInput);
       tempInput.select();
       try {
-        document.execCommand('copy');
-        showToast('Link file berhasil disalin!');
+        const ok = document.execCommand('copy');
+        showToast(ok ? 'Link file berhasil disalin!' : 'Gagal menyalin link');
       } catch (_) {
         showToast('Gagal menyalin link');
       }
@@ -2332,6 +3238,49 @@
         setTheme(state.theme === 'dark' ? 'light' : 'dark');
       });
 
+      // Portrait Mode & Collapsible Top Tab
+      els.btnTogglePortrait.addEventListener('click', () => {
+        setPortraitMode(!state.isPortraitMode);
+      });
+
+      els.portraitTopTab.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePortraitTopBar();
+      });
+
+      // Swipe down on top tab to reveal header; swipe up on header to hide
+      let tabTouchStartY = 0;
+      els.portraitTopTab.addEventListener('touchstart', (e) => {
+        tabTouchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+      els.portraitTopTab.addEventListener('touchend', (e) => {
+        const diffY = e.changedTouches[0].screenY - tabTouchStartY;
+        if (diffY > 22) setPortraitTopBarOpen(true);
+        else if (diffY < -22) setPortraitTopBarOpen(false);
+      }, { passive: true });
+
+      let headerTouchStartY = 0;
+      els.stationHeader.addEventListener('touchstart', (e) => {
+        headerTouchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+      els.stationHeader.addEventListener('touchend', (e) => {
+        if (!state.isPortraitMode || !state.isPortraitTopBarOpen) return;
+        const diffY = e.changedTouches[0].screenY - headerTouchStartY;
+        if (diffY < -30) setPortraitTopBarOpen(false);
+      }, { passive: true });
+
+      // Tap photo stage background to gracefully collapse top bar when open
+      els.mediaStage.addEventListener('click', (e) => {
+        if (!state.isPortraitMode || !state.isPortraitTopBarOpen) return;
+        if (e.target.closest('button, a, video, iframe')) return;
+        setPortraitTopBarOpen(false);
+      });
+
+      // Keep top tab offset synced cleanly with wrapped mobile/desktop header height
+      window.addEventListener('resize', () => {
+        if (state.isPortraitMode) updatePortraitHeaderHeightVar();
+      });
+
       // Fullscreen & Exit to Setup
       els.btnToggleFullscreen.addEventListener('click', toggleFullscreen);
       els.btnBackSetup.addEventListener('click', returnToSetup);
@@ -2343,6 +3292,10 @@
       els.btnJumpLatest.addEventListener('click', jumpToLatestFile);
       els.btnCopyFileLink.addEventListener('click', () => {
         copyTextToClipboard(els.btnCopyFileLink.dataset.url);
+      });
+      els.btnCopyFileLinkPortrait.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyTextToClipboard(els.btnCopyFileLinkPortrait.dataset.url);
       });
 
       // Folder QR Pop-up Modal
@@ -2369,8 +3322,12 @@
 
       // Keyboard Escape + Arrow Navigation
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && state.isFolderModalOpen) {
-          closeFolderQrModal();
+        if (e.key === 'Escape') {
+          if (state.isFolderModalOpen) {
+            closeFolderQrModal();
+          } else if (state.isPortraitMode && state.isPortraitTopBarOpen) {
+            setPortraitTopBarOpen(false);
+          }
           return;
         }
         if (els.stationScreen.classList.contains('screen-hidden') || state.isFolderModalOpen || state.viewMode !== 'preview') return;
@@ -2381,6 +3338,11 @@
           goNext();
         }
       });
+
+      // Reset idle timer when scrolling inside gallery
+      els.galleryGridView.addEventListener('scroll', () => {
+        state.lastInteractionTime = Date.now();
+      }, { passive: true });
 
       // Touch Swipe Support on Media Stage
       let touchStartX = 0;
