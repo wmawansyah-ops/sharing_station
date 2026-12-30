@@ -863,6 +863,420 @@
       color: #FFFFFF !important;
       box-shadow: 0 6px 18px rgba(0, 122, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
+
+    /* ==========================================================================
+       PINNED FILES SHOWCASE (MAX 9) — FULL-WIDTH WIDE STYLE PREVIEW (AI BOOTH)
+       ========================================================================== */
+    #stationScreen {
+      --pinned-dock-h: clamp(210px, 35dvh, 300px);
+    }
+
+    @media (min-width: 640px) {
+      #stationScreen {
+        --pinned-dock-h: clamp(230px, 34dvh, 420px);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      #stationScreen {
+        --pinned-dock-h: clamp(220px, 33dvh, 360px);
+      }
+    }
+
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .pin-limit-shake {
+      animation: pinShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    /* Pin Button on Preview Stage */
+    #btnPinCurrent.is-pinned {
+      background: rgba(255, 159, 10, 0.92) !important;
+      border-color: rgba(255, 224, 150, 0.72) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 8px 24px rgba(255, 159, 10, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    /* Portrait Mode Pin Button positioning (symmetric with #btnMuteToggle) */
+    #stationScreen.portrait-mode #btnPinCurrent {
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      right: calc(env(safe-area-inset-right, 0px) + 12px);
+      background: rgba(20, 20, 24, 0.36);
+      backdrop-filter: blur(22px) saturate(200%);
+      -webkit-backdrop-filter: blur(22px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      z-index: 44;
+      transition: top 0.52s var(--spring-fluid), transform 0.28s var(--spring-bounce), background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #btnPinCurrent:not(.is-pinned) {
+      background: rgba(255, 255, 255, 0.62);
+      border-color: rgba(255, 255, 255, 0.85);
+      color: #1D1D1F;
+    }
+
+    #stationScreen.portrait-mode.topbar-open #btnPinCurrent {
+      top: calc(env(safe-area-inset-top, 0px) + var(--portrait-header-h, 72px) + 20px);
+    }
+
+    /* Normal (Landscape) Mode Full-Width Pinned Showcase Section */
+    #pinnedSection {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      transition: transform 0.48s var(--spring-fluid),
+                  opacity 0.32s ease,
+                  background 0.4s ease,
+                  border-color 0.4s ease,
+                  height 0.45s var(--spring-fluid);
+    }
+
+    #pinnedSection.is-visible {
+      height: clamp(195px, 35vh, 340px);
+      animation: pinnedDockAppear 0.42s var(--spring-bounce) forwards;
+    }
+
+    @media (max-height: 520px) {
+      #pinnedSection.is-visible {
+        height: clamp(138px, 38vh, 210px);
+      }
+    }
+
+    @keyframes pinnedDockAppear {
+      0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.97); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    /* Full-Width Adaptive Style Grid inside Pinned Showcase */
+    #pinnedThumbsTrack {
+      display: grid;
+      width: 100%;
+      flex: 1 1 0%;
+      min-height: 0;
+      gap: 8px;
+      overflow: hidden;
+      grid-auto-rows: minmax(0, 1fr);
+    }
+
+    @media (min-width: 640px) {
+      #pinnedThumbsTrack {
+        gap: 10px;
+      }
+    }
+
+    /* Mobile (< 640px): keep every AI style big & legible (2x2 for 4 styles, 3x2 for 5-6, 3x3 for 7-9) */
+    #pinnedThumbsTrack[data-pin-count="1"] { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    #pinnedThumbsTrack[data-pin-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #pinnedThumbsTrack[data-pin-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #pinnedThumbsTrack[data-pin-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #pinnedThumbsTrack[data-pin-count="5"],
+    #pinnedThumbsTrack[data-pin-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #pinnedThumbsTrack[data-pin-count="7"],
+    #pinnedThumbsTrack[data-pin-count="8"],
+    #pinnedThumbsTrack[data-pin-count="9"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* Tablet / Portrait Kiosk / Desktop (>= 640px): full-width side-by-side showcase */
+    @media (min-width: 640px) {
+      #pinnedThumbsTrack[data-pin-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #pinnedThumbsTrack[data-pin-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      #pinnedThumbsTrack[data-pin-count="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      #pinnedThumbsTrack[data-pin-count="7"],
+      #pinnedThumbsTrack[data-pin-count="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #pinnedThumbsTrack[data-pin-count="9"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    /* Expanded Full-Screen Style Board layout adjustments */
+    #stationScreen.pinned-expanded #pinnedSection.is-visible {
+      position: fixed !important;
+      top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+      right: calc(env(safe-area-inset-right, 0px) + 10px) !important;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+      left: calc(env(safe-area-inset-left, 0px) + 10px) !important;
+      width: auto !important;
+      height: auto !important;
+      max-width: none !important;
+      z-index: 65 !important;
+      border-radius: 28px !important;
+      padding: 12px 14px 14px !important;
+      background: rgba(16, 16, 20, 0.86) !important;
+      backdrop-filter: blur(36px) saturate(220%) !important;
+      -webkit-backdrop-filter: blur(36px) saturate(220%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+      color: #FFFFFF;
+    }
+
+    html:not(.dark) #stationScreen.pinned-expanded #pinnedSection.is-visible {
+      background: rgba(246, 246, 250, 0.88) !important;
+      border-color: rgba(255, 255, 255, 0.9) !important;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      color: #1D1D1F;
+    }
+
+    @media (min-width: 640px) {
+      #stationScreen.pinned-expanded #pinnedThumbsTrack {
+        gap: 14px;
+      }
+      #stationScreen.pinned-expanded #pinnedThumbsTrack[data-pin-count="6"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      #stationScreen.pinned-expanded #pinnedThumbsTrack[data-pin-count="7"],
+      #stationScreen.pinned-expanded #pinnedThumbsTrack[data-pin-count="8"],
+      #stationScreen.pinned-expanded #pinnedThumbsTrack[data-pin-count="9"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (orientation: portrait) and (min-width: 520px) {
+      #stationScreen.pinned-expanded #pinnedThumbsTrack[data-pin-count="4"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Full-Size Pinned Preview Card */
+    .pinned-thumb-item {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1.5px solid var(--border-hairline);
+      background: rgba(12, 12, 16, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s var(--spring-bounce), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    html:not(.dark) .pinned-thumb-item {
+      background: rgba(235, 235, 242, 0.72);
+    }
+
+    .pinned-thumb-item:hover {
+      transform: translateY(-2px) scale(1.015);
+      border-color: rgba(255, 159, 10, 0.85);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .pinned-thumb-item:active {
+      transform: scale(0.975);
+    }
+
+    .pinned-thumb-item.is-active {
+      border-color: #FF9F0A;
+      box-shadow: 0 0 0 2px rgba(255, 159, 10, 0.52), 0 12px 28px rgba(255, 159, 10, 0.28);
+    }
+
+    .pinned-card-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.16);
+      filter: blur(20px) saturate(145%) brightness(0.6);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    html:not(.dark) .pinned-card-bg {
+      filter: blur(22px) saturate(140%) brightness(1.05);
+      opacity: 0.5;
+    }
+
+    .pinned-card-img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .pinned-card-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      padding: 16px 8px 6px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.28) 65%, transparent 100%);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #FFFFFF;
+      pointer-events: none;
+    }
+
+    .pinned-style-badge {
+      flex-shrink: 0;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: rgba(255, 159, 10, 0.92);
+      color: #FFFFFF;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.4;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .pinned-unpin-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: rgba(18, 18, 22, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.9;
+      z-index: 3;
+      transition: transform 0.22s var(--spring-bounce), background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pinned-unpin-btn {
+        opacity: 0.35;
+      }
+      .pinned-thumb-item:hover .pinned-unpin-btn,
+      .pinned-unpin-btn:focus-visible {
+        opacity: 1;
+      }
+    }
+
+    .pinned-unpin-btn:hover {
+      background: #FF453A;
+      transform: scale(1.12);
+    }
+
+    /* Portrait Mode Full-Width Pinned Showcase at Bottom (Main Preview & QR cleanly ABOVE it) */
+    #stationScreen.portrait-mode.has-pinned #singlePreviewView:not(.hidden) {
+      height: calc(100dvh - var(--pinned-dock-h) - env(safe-area-inset-bottom, 0px) - 18px);
+    }
+
+    #stationScreen.portrait-mode.has-pinned #mediaStage {
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+
+    #stationScreen.portrait-mode.has-pinned #qrOverlayCard {
+      bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pinned-dock-h) + 28px);
+    }
+
+    #stationScreen.portrait-mode.has-pinned #fileCounterPill {
+      left: calc(env(safe-area-inset-left, 0px) + 14px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pinned-dock-h) + 30px);
+    }
+
+    @media (max-width: 639px) {
+      #stationScreen.portrait-mode.has-pinned #qrOverlayCard {
+        padding: 7px;
+        border-radius: 20px;
+        max-width: 126px;
+        gap: 5px;
+      }
+      #stationScreen.portrait-mode.has-pinned #qrCanvasFrame {
+        width: 88px;
+        height: 88px;
+        padding: 5px;
+        border-radius: 13px;
+      }
+      #stationScreen.portrait-mode.has-pinned #mediaContainer > video {
+        height: calc(100% - 122px);
+        max-height: calc(100% - 122px);
+        margin-bottom: 122px;
+      }
+    }
+
+    @media (min-width: 640px) {
+      #stationScreen.portrait-mode.has-pinned #fileCounterPill {
+        left: calc(env(safe-area-inset-left, 0px) + 20px);
+      }
+    }
+
+    #stationScreen.portrait-mode #pinnedSection.is-visible {
+      position: fixed;
+      left: calc(env(safe-area-inset-left, 0px) + 10px);
+      right: calc(env(safe-area-inset-right, 0px) + 10px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+      width: auto;
+      height: var(--pinned-dock-h);
+      z-index: 46;
+      padding: 8px 10px 10px;
+      border-radius: 24px;
+      gap: 7px;
+      background: rgba(18, 18, 22, 0.56);
+      backdrop-filter: blur(30px) saturate(220%);
+      -webkit-backdrop-filter: blur(30px) saturate(220%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.35), 0 18px 44px -8px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      color: #FFFFFF;
+    }
+
+    html:not(.dark) #stationScreen.portrait-mode #pinnedSection.is-visible {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.1), 0 16px 38px -8px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      color: #1D1D1F;
+    }
+
+    #stationScreen.portrait-mode.has-pinned #galleryGridView {
+      padding-bottom: calc(var(--pinned-dock-h) + env(safe-area-inset-bottom, 0px) + 28px);
+    }
+
+    /* Gallery Card Pin Button */
+    .gallery-pin-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: rgba(18, 18, 24, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: transform 0.25s var(--spring-bounce), background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .gallery-pin-btn:hover {
+      transform: scale(1.12);
+      background: rgba(255, 159, 10, 0.85);
+    }
+
+    .gallery-pin-btn.is-pinned {
+      background: #FF9F0A;
+      border-color: rgba(255, 232, 175, 0.85);
+      box-shadow: 0 4px 12px rgba(255, 159, 10, 0.45);
+    }
+
+    .gallery-file-card.card-is-pinned {
+      border-color: rgba(255, 159, 10, 0.72);
+      box-shadow: 0 0 0 1px rgba(255, 159, 10, 0.32), 0 8px 22px -6px rgba(255, 159, 10, 0.22);
+    }
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-blue-500 selection:text-white">
@@ -1344,11 +1758,33 @@
           <span id="soundLabel">Suara Aktif</span>
         </button>
 
+        <!-- Pin / Unpin Current File Button (Floating Top-Right of Preview Stage) -->
+        <button
+          type="button"
+          id="btnPinCurrent"
+          title="Pin file ini (maksimal 9 file)"
+          aria-label="Pin file ini"
+          aria-pressed="false"
+          class="hidden apple-btn apple-glass-elevated absolute top-4 right-4 z-30 px-3 py-2 rounded-full items-center gap-1.5 text-xs font-semibold"
+        >
+          <svg id="iconPinOutline" class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 3l5 5-3 3-1 6-4-4-5 5-1-1 5-5-4-4 6-1 3-3z" />
+          </svg>
+          <svg id="iconPinFilled" class="w-4 h-4 hidden pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16 3a1 1 0 01.707.293l4 4a1 1 0 010 1.414l-2.62 2.62-.908 5.451a1 1 0 01-1.693.542l-3.779-3.779-4.793 4.793a1 1 0 01-1.414-1.414l4.793-4.793-3.779-3.779a1 1 0 01.542-1.693l5.45-.908L15.293 3.293A1 1 0 0116 3z" />
+          </svg>
+          <span id="pinBtnLabel" class="hidden sm:inline">Pin</span>
+          <span id="pinBtnCount" class="font-mono text-[10px] opacity-80">0/9</span>
+        </button>
+
         <!-- Bottom Counter & Latest Badge -->
         <div id="fileCounterPill" class="apple-glass-elevated absolute bottom-4 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-semibold tracking-wide pointer-events-none">
           <span id="fileCounterText" class="font-mono">0 / 0</span>
           <span id="latestBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold uppercase tracking-wider">
             • Terbaru
+          </span>
+          <span id="pinnedViewBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 text-[10px] font-bold uppercase tracking-wider">
+            • Di-pin
           </span>
         </div>
       </div>
@@ -1460,6 +1896,66 @@
       </div>
     </div>
 
+    <!-- ======================================================================
+         ALWAYS-VISIBLE PINNED STYLE SHOWCASE (MAX 9 — FULL-WIDTH LANDSCAPE & PORTRAIT)
+         ====================================================================== -->
+    <section
+      id="pinnedSection"
+      aria-label="Preview Contoh Style yang Di-pin"
+      class="hidden apple-glass liquid-sheen relative z-30 shrink-0 rounded-[24px] sm:rounded-[28px] px-3 py-2 sm:px-4 sm:py-2.5 gap-2"
+    >
+      <!-- Compact Header Row -->
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div id="pinnedHeaderBadge" class="flex items-center gap-1.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500/20 text-amber-500 shrink-0">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 3a1 1 0 01.707.293l4 4a1 1 0 010 1.414l-2.62 2.62-.908 5.451a1 1 0 01-1.693.542l-3.779-3.779-4.793 4.793a1 1 0 01-1.414-1.414l4.793-4.793-3.779-3.779a1 1 0 01.542-1.693l5.45-.908L15.293 3.293A1 1 0 0116 3z" />
+            </svg>
+          </span>
+          <span class="text-[11px] font-bold uppercase tracking-wider truncate">
+            Pilihan Style • Di-pin
+          </span>
+          <span id="pinnedCountLabel" class="px-2 py-0.5 rounded-full bg-amber-500/18 text-amber-500 text-[10px] font-mono font-bold shrink-0">0/9</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="btnExpandPinned"
+            title="Perbesar preview style ke layar penuh"
+            aria-label="Perbesar atau perkecil preview style"
+            aria-pressed="false"
+            class="apple-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+            style="background: var(--bg-subtle);"
+          >
+            <svg id="iconExpandPinned" class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <svg id="iconCollapsePinned" class="w-3.5 h-3.5 hidden pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 9L4 4m0 0v4m0-4h4m7 5l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11 1l5 5m0 0v-4m0 4h-4" />
+            </svg>
+            <span id="expandPinLabel">Layar Penuh</span>
+          </button>
+
+          <button
+            type="button"
+            id="btnClearAllPins"
+            title="Hapus semua pin"
+            aria-label="Hapus semua pin"
+            class="hidden apple-btn shrink-0 w-7 h-7 rounded-full items-center justify-center opacity-75 hover:opacity-100 hover:text-red-500"
+            style="background: var(--bg-subtle);"
+          >
+            <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Full-Width Adaptive Pinned Style Previews (Max 9) -->
+      <div id="pinnedThumbsTrack" data-pin-count="0"></div>
+    </section>
+
   </main>
 
   <!-- ========================================================================
@@ -1519,6 +2015,7 @@
      */
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzU_xWUZIexacUOgeT2LniDZWsliwW7Lqx7H5BeA34R2jJB9RjDsov8W442XstVq6nM/exec";
     const REQUIRED_ACCESS_CODE = "NAWAINUN";
+    const MAX_PINNED_FILES = 9;
 
     // Application State
     const state = {
@@ -1539,6 +2036,9 @@
       subfolders: [],
       files: [],
       currentIndex: -1,
+      pinnedFiles: [],
+      activePinnedFile: null,
+      isPinnedExpanded: false,
       lastInteractionTime: Date.now(),
       hasUnseenNewFile: false,
       isMuted: false,
@@ -1744,9 +2244,24 @@
       iconSoundOn: document.getElementById('iconSoundOn'),
       iconSoundOff: document.getElementById('iconSoundOff'),
       soundLabel: document.getElementById('soundLabel'),
+      btnPinCurrent: document.getElementById('btnPinCurrent'),
+      iconPinOutline: document.getElementById('iconPinOutline'),
+      iconPinFilled: document.getElementById('iconPinFilled'),
+      pinBtnLabel: document.getElementById('pinBtnLabel'),
+      pinBtnCount: document.getElementById('pinBtnCount'),
       fileCounterPill: document.getElementById('fileCounterPill'),
       fileCounterText: document.getElementById('fileCounterText'),
       latestBadge: document.getElementById('latestBadge'),
+      pinnedViewBadge: document.getElementById('pinnedViewBadge'),
+      pinnedSection: document.getElementById('pinnedSection'),
+      pinnedHeaderBadge: document.getElementById('pinnedHeaderBadge'),
+      pinnedCountLabel: document.getElementById('pinnedCountLabel'),
+      pinnedThumbsTrack: document.getElementById('pinnedThumbsTrack'),
+      btnExpandPinned: document.getElementById('btnExpandPinned'),
+      iconExpandPinned: document.getElementById('iconExpandPinned'),
+      iconCollapsePinned: document.getElementById('iconCollapsePinned'),
+      expandPinLabel: document.getElementById('expandPinLabel'),
+      btnClearAllPins: document.getElementById('btnClearAllPins'),
 
       qrOverlayCard: document.getElementById('qrOverlayCard'),
       qrCanvasFrame: document.getElementById('qrCanvasFrame'),
@@ -1957,6 +2472,7 @@
     function setViewMode(mode) {
       state.viewMode = mode;
       if (mode === 'gallery') {
+        els.stationScreen.classList.add('view-gallery');
         els.btnModeGallery.className = 'apple-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold bg-[#007AFF] text-white shadow-sm';
         els.btnModePreview.className = 'apple-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold opacity-75 hover:opacity-100';
 
@@ -1968,18 +2484,20 @@
         els.galleryGridView.classList.remove('hidden');
         renderGalleryGrid();
       } else {
+        els.stationScreen.classList.remove('view-gallery');
         els.btnModePreview.className = 'apple-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold bg-[#007AFF] text-white shadow-sm';
         els.btnModeGallery.className = 'apple-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold opacity-75 hover:opacity-100';
 
         els.galleryGridView.classList.add('hidden');
         els.singlePreviewView.classList.remove('hidden');
 
-        if (state.files.length > 0 && state.currentIndex >= 0) {
+        if (state.activePinnedFile || (state.files.length > 0 && state.currentIndex >= 0)) {
           renderCurrentMedia('appear');
         } else {
           renderEmptyFolderState();
         }
       }
+      renderPinnedSection();
     }
 
     /* ========================================================================
@@ -2059,7 +2577,9 @@
       state.subfolders = [];
       state.files = [];
       state.currentIndex = -1;
+      state.activePinnedFile = null;
       state.hasUnseenNewFile = false;
+      loadPinnedFilesForEvent(folderId);
 
       els.btnDemoAddFile.classList.add('hidden');
       els.btnDemoAddFile.classList.remove('inline-flex');
@@ -2093,8 +2613,10 @@
       state.subfolders = [...DEMO_ROOT_DATA.subfolders];
       state.files = [...DEMO_ROOT_DATA.files];
       state.currentIndex = state.files.length - 1;
+      state.activePinnedFile = null;
       state.hasUnseenNewFile = false;
       state.demoCounter = 6;
+      loadPinnedFilesForEvent('demo-root');
 
       els.btnDemoAddFile.classList.remove('hidden');
       els.btnDemoAddFile.classList.add('inline-flex');
@@ -2151,6 +2673,7 @@
       updateBreadcrumbUI();
       updateGalleryCountBadge();
       renderActiveFolderQR();
+      renderPinnedSection();
       if (state.isPortraitMode) {
         setPortraitTopBarOpen(false);
         requestAnimationFrame(updatePortraitHeaderHeightVar);
@@ -2161,12 +2684,17 @@
       state.sessionId++;
       state.isFetching = false;
       state.lastGallerySig = '';
+      state.activePinnedFile = null;
+      state.pinnedFiles = [];
+      setPinnedExpanded(false);
       stopTimers();
       closeFolderQrModal();
       hideDynamicIsland();
       setPortraitTopBarOpen(false);
+      els.stationScreen.classList.remove('view-gallery');
       document.body.classList.remove('in-portrait');
       clearFileQrAndMeta();
+      renderPinnedSection();
 
       const activeVideo = els.mediaContainer.querySelector('video');
       if (activeVideo) {
@@ -2222,6 +2750,7 @@
       state.subfolders = [];
       state.files = [];
       state.currentIndex = -1;
+      state.activePinnedFile = null;
       state.hasUnseenNewFile = false;
       state.lastGallerySig = '';
       hideDynamicIsland();
@@ -2229,6 +2758,7 @@
       updateBreadcrumbUI();
       renderActiveFolderQR();
       clearFileQrAndMeta();
+      renderPinnedSection();
 
       if (state.isDemoMode) {
         state.subfolders = [];
@@ -2266,6 +2796,7 @@
       state.subfolders = [];
       state.files = [];
       state.currentIndex = -1;
+      state.activePinnedFile = null;
       state.hasUnseenNewFile = false;
       state.lastGallerySig = '';
       hideDynamicIsland();
@@ -2273,6 +2804,7 @@
       updateBreadcrumbUI();
       renderActiveFolderQR();
       clearFileQrAndMeta();
+      renderPinnedSection();
 
       if (state.isDemoMode) {
         if (target.id === 'demo-root') {
@@ -2455,6 +2987,7 @@
         state.subfolders = incomingSubfolders;
         state.files = incomingFiles;
         state.lastGallerySig = nextSig;
+        syncPinnedFilesWithFolder(requestedFolderId, incomingFiles);
         updateGalleryCountBadge();
 
         // If folder has ONLY subfolders and 0 files at root, automatically show Gallery Grid
@@ -2562,6 +3095,13 @@
         return;
       }
 
+      if (state.activePinnedFile || state.isPinnedExpanded) {
+        if (state.hasUnseenNewFile) {
+          showDynamicIsland('File baru masuk! Ketuk untuk melihat');
+        }
+        return;
+      }
+
       const isViewingOlder = state.currentIndex < state.files.length - 1;
       if (!isViewingOlder) {
         state.hasUnseenNewFile = false;
@@ -2595,6 +3135,7 @@
     function jumpToLatestFile() {
       if (state.files.length === 0) return;
       state.hasUnseenNewFile = false;
+      state.activePinnedFile = null;
       hideDynamicIsland();
       state.currentIndex = state.files.length - 1;
       state.lastInteractionTime = Date.now();
@@ -2603,6 +3144,363 @@
       } else {
         renderCurrentMedia('next');
       }
+    }
+
+    /* ========================================================================
+       PIN FILE SYSTEM (MAX 9 FILES — PERSISTED PER EVENT FOLDER)
+       ======================================================================== */
+    function getPinnedStorageKey(rootId = state.rootFolderId) {
+      return `lss_pinned_${rootId || 'default'}`;
+    }
+
+    function loadPinnedFilesForEvent(rootId) {
+      try {
+        const raw = safeStorageGet(getPinnedStorageKey(rootId), '[]');
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.pinnedFiles = parsed
+            .filter(item => item && item.id && item.name)
+            .slice(0, MAX_PINNED_FILES);
+        } else {
+          state.pinnedFiles = [];
+        }
+      } catch (_) {
+        state.pinnedFiles = [];
+      }
+      renderPinnedSection();
+      updateCurrentPinButtonUI();
+    }
+
+    function savePinnedFiles() {
+      safeStorageSet(getPinnedStorageKey(), JSON.stringify(state.pinnedFiles));
+    }
+
+    function isFilePinned(fileId) {
+      if (!fileId) return false;
+      return state.pinnedFiles.some(p => p.id === fileId);
+    }
+
+    function getActiveDisplayedFile() {
+      if (state.activePinnedFile) return state.activePinnedFile;
+      if (state.currentIndex >= 0 && state.files[state.currentIndex]) {
+        return state.files[state.currentIndex];
+      }
+      return null;
+    }
+
+    function makePinSnapshot(file) {
+      return {
+        id: file.id,
+        name: file.name,
+        mimeType: file.mimeType || '',
+        size: file.size || 0,
+        createdTime: file.createdTime || file.createdAt || '',
+        viewUrl: file.viewUrl || `https://drive.google.com/file/d/${file.id}/view?usp=sharing`,
+        directUrl: file.directUrl || '',
+        isDemo: Boolean(file.isDemo),
+        folderId: file.folderId || state.currentFolderId
+      };
+    }
+
+    function triggerPinLimitShake() {
+      if (els.pinnedHeaderBadge) {
+        els.pinnedHeaderBadge.classList.remove('pin-limit-shake');
+        void els.pinnedHeaderBadge.offsetWidth;
+        els.pinnedHeaderBadge.classList.add('pin-limit-shake');
+      }
+      if (els.btnPinCurrent) {
+        els.btnPinCurrent.classList.remove('pin-limit-shake');
+        void els.btnPinCurrent.offsetWidth;
+        els.btnPinCurrent.classList.add('pin-limit-shake');
+      }
+    }
+
+    function togglePinFile(file) {
+      if (!file || !file.id) return;
+      const idx = state.pinnedFiles.findIndex(p => p.id === file.id);
+
+      if (idx >= 0) {
+        state.pinnedFiles.splice(idx, 1);
+        if (state.activePinnedFile && state.activePinnedFile.id === file.id) {
+          // If unpinned while viewing cross-folder pinned item, return to current folder item if available
+          state.activePinnedFile = null;
+          if (state.viewMode === 'preview') {
+            if (state.files.length > 0 && state.currentIndex >= 0) {
+              renderCurrentMedia('appear');
+            } else {
+              renderEmptyFolderState();
+            }
+          }
+        }
+        savePinnedFiles();
+        renderPinnedSection();
+        updateCurrentPinButtonUI();
+        if (state.viewMode === 'gallery') renderGalleryGrid();
+        showToast('Pin dilepas');
+      } else {
+        if (state.pinnedFiles.length >= MAX_PINNED_FILES) {
+          triggerPinLimitShake();
+          showToast(`Maksimal ${MAX_PINNED_FILES} file yang dapat di-pin!`);
+          return;
+        }
+        state.pinnedFiles.push(makePinSnapshot(file));
+        savePinnedFiles();
+        renderPinnedSection();
+        updateCurrentPinButtonUI();
+        if (state.viewMode === 'gallery') renderGalleryGrid();
+        showToast(`File di-pin (${state.pinnedFiles.length}/${MAX_PINNED_FILES})`);
+      }
+    }
+
+    function clearAllPinnedFiles() {
+      if (state.pinnedFiles.length === 0) return;
+      state.pinnedFiles = [];
+      savePinnedFiles();
+      if (state.activePinnedFile) {
+        state.activePinnedFile = null;
+        if (state.viewMode === 'preview') {
+          if (state.files.length > 0 && state.currentIndex >= 0) {
+            renderCurrentMedia('appear');
+          } else {
+            renderEmptyFolderState();
+          }
+        }
+      }
+      renderPinnedSection();
+      updateCurrentPinButtonUI();
+      if (state.viewMode === 'gallery') renderGalleryGrid();
+      showToast('Semua pin dihapus');
+    }
+
+    function syncPinnedFilesWithFolder(folderId, incomingFiles) {
+      if (state.pinnedFiles.length === 0) return;
+      const byId = new Map(incomingFiles.map(f => [f.id, f]));
+      let changed = false;
+
+      const updated = [];
+      for (const pin of state.pinnedFiles) {
+        const fresh = byId.get(pin.id);
+        if (fresh) {
+          if (fresh.name !== pin.name || (fresh.size || 0) !== (pin.size || 0)) {
+            changed = true;
+          }
+          updated.push(makePinSnapshot({ ...fresh, folderId }));
+        } else if (pin.folderId === folderId) {
+          // Deleted from this folder in Drive
+          changed = true;
+        } else {
+          // Belongs to another subfolder — keep untouched
+          updated.push(pin);
+        }
+      }
+
+      if (changed) {
+        state.pinnedFiles = updated.slice(0, MAX_PINNED_FILES);
+        savePinnedFiles();
+        renderPinnedSection();
+        updateCurrentPinButtonUI();
+      }
+    }
+
+    function openPinnedFile(pinnedId) {
+      const pinned = state.pinnedFiles.find(p => p.id === pinnedId);
+      if (!pinned) return;
+
+      const foundIdx = state.files.findIndex(f => f.id === pinned.id);
+      if (foundIdx >= 0) {
+        state.activePinnedFile = null;
+        state.currentIndex = foundIdx;
+        if (foundIdx === state.files.length - 1) {
+          state.hasUnseenNewFile = false;
+          hideDynamicIsland();
+        } else {
+          recordUserInteraction();
+        }
+      } else {
+        state.activePinnedFile = pinned;
+      }
+
+      if (state.viewMode !== 'preview') {
+        setViewMode('preview');
+      } else {
+        renderCurrentMedia('appear');
+      }
+      if (state.isPinnedExpanded) setPinnedExpanded(false);
+      if (state.isPortraitMode) setPortraitTopBarOpen(false);
+    }
+
+    function setPinnedExpanded(expanded) {
+      state.isPinnedExpanded = Boolean(expanded) && state.pinnedFiles.length > 0;
+      if (state.isPinnedExpanded) {
+        els.stationScreen.classList.add('pinned-expanded');
+        if (els.btnExpandPinned) {
+          els.btnExpandPinned.setAttribute('aria-pressed', 'true');
+          els.btnExpandPinned.title = 'Kembali ke tampilan split';
+        }
+        if (els.iconExpandPinned) els.iconExpandPinned.classList.add('hidden');
+        if (els.iconCollapsePinned) els.iconCollapsePinned.classList.remove('hidden');
+        if (els.expandPinLabel) els.expandPinLabel.textContent = 'Perkecil';
+      } else {
+        els.stationScreen.classList.remove('pinned-expanded');
+        if (els.btnExpandPinned) {
+          els.btnExpandPinned.setAttribute('aria-pressed', 'false');
+          els.btnExpandPinned.title = 'Perbesar preview style ke layar penuh';
+        }
+        if (els.iconExpandPinned) els.iconExpandPinned.classList.remove('hidden');
+        if (els.iconCollapsePinned) els.iconCollapsePinned.classList.add('hidden');
+        if (els.expandPinLabel) els.expandPinLabel.textContent = 'Layar Penuh';
+      }
+    }
+
+    function updateCurrentPinButtonUI() {
+      const activeFile = getActiveDisplayedFile();
+      if (!els.btnPinCurrent) return;
+
+      if (!activeFile) {
+        els.btnPinCurrent.classList.add('hidden');
+        els.btnPinCurrent.classList.remove('inline-flex');
+        return;
+      }
+
+      els.btnPinCurrent.classList.remove('hidden');
+      els.btnPinCurrent.classList.add('inline-flex');
+
+      const pinned = isFilePinned(activeFile.id);
+      els.btnPinCurrent.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+      if (els.pinBtnCount) {
+        els.pinBtnCount.textContent = `${state.pinnedFiles.length}/${MAX_PINNED_FILES}`;
+      }
+
+      if (pinned) {
+        els.btnPinCurrent.classList.add('is-pinned');
+        els.btnPinCurrent.title = 'Lepas pin file ini';
+        els.iconPinOutline.classList.add('hidden');
+        els.iconPinFilled.classList.remove('hidden');
+        if (els.pinBtnLabel) els.pinBtnLabel.textContent = 'Di-pin';
+      } else {
+        els.btnPinCurrent.classList.remove('is-pinned');
+        els.btnPinCurrent.title = state.pinnedFiles.length >= MAX_PINNED_FILES
+          ? `Maksimal ${MAX_PINNED_FILES} file di-pin`
+          : 'Pin file ini';
+        els.iconPinOutline.classList.remove('hidden');
+        els.iconPinFilled.classList.add('hidden');
+        if (els.pinBtnLabel) els.pinBtnLabel.textContent = 'Pin';
+      }
+    }
+
+    function renderPinnedSection() {
+      if (!els.pinnedSection || !els.pinnedThumbsTrack) return;
+      const count = state.pinnedFiles.length;
+
+      if (count === 0) {
+        setPinnedExpanded(false);
+        els.pinnedSection.classList.add('hidden');
+        els.pinnedSection.classList.remove('flex', 'is-visible');
+        els.stationScreen.classList.remove('has-pinned');
+        els.pinnedThumbsTrack.dataset.pinCount = '0';
+        els.pinnedThumbsTrack.innerHTML = '';
+        if (els.btnClearAllPins) {
+          els.btnClearAllPins.classList.add('hidden');
+          els.btnClearAllPins.classList.remove('flex');
+        }
+        return;
+      }
+
+      els.stationScreen.classList.add('has-pinned');
+      els.pinnedSection.classList.remove('hidden');
+      els.pinnedSection.classList.add('flex', 'is-visible');
+      els.pinnedCountLabel.textContent = `${count}/${MAX_PINNED_FILES}`;
+      els.pinnedThumbsTrack.dataset.pinCount = String(count);
+
+      if (els.btnClearAllPins) {
+        if (count >= 2) {
+          els.btnClearAllPins.classList.remove('hidden');
+          els.btnClearAllPins.classList.add('flex');
+        } else {
+          els.btnClearAllPins.classList.add('hidden');
+          els.btnClearAllPins.classList.remove('flex');
+        }
+      }
+
+      const activeFile = getActiveDisplayedFile();
+      const activeId = activeFile ? activeFile.id : null;
+
+      els.pinnedThumbsTrack.innerHTML = state.pinnedFiles.map((f, idx) => {
+        const info = getFileCategoryInfo(f);
+        const isActive = f.id === activeId;
+        let thumbHtml = '';
+
+        if (info.kind === 'image') {
+          const thumbSrc = f.isDemo ? f.directUrl : `https://drive.google.com/thumbnail?id=${f.id}&sz=w800`;
+          const fallbackAttr = f.isDemo ? '' : `onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/${escapeHtml(f.id)}';"`;
+          const bgFallbackAttr = f.isDemo ? '' : `onerror="this.style.display='none'"`;
+          thumbHtml = `
+            <img src="${thumbSrc}" alt="" aria-hidden="true" loading="lazy" ${bgFallbackAttr} class="pinned-card-bg" />
+            <img src="${thumbSrc}" alt="${escapeHtml(f.name)}" loading="lazy" ${fallbackAttr} class="pinned-card-img" />
+          `;
+        } else if (info.kind === 'video') {
+          const thumbSrc = f.isDemo ? '' : `https://drive.google.com/thumbnail?id=${f.id}&sz=w800`;
+          thumbHtml = `
+            <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-purple-600/45 to-indigo-600/45 relative pointer-events-none">
+              ${thumbSrc ? `<img src="${thumbSrc}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-70" onerror="this.style.display='none'" />` : ''}
+              <div class="relative z-10 w-10 h-10 rounded-full bg-black/55 backdrop-blur-md text-white flex items-center justify-center shadow-lg">
+                <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                </svg>
+              </div>
+            </div>
+          `;
+        } else {
+          thumbHtml = `
+            <div class="w-full h-full flex flex-col items-center justify-center ${info.color} font-mono font-bold text-xs gap-1 pointer-events-none">
+              <span>${escapeHtml(info.ext)}</span>
+              <span class="text-[10px] font-sans font-semibold opacity-75">${escapeHtml(info.label)}</span>
+            </div>
+          `;
+        }
+
+        const displayName = f.name.replace(/\.[^/.]+$/, '');
+
+        return `
+          <div
+            data-pin-open-id="${escapeHtml(f.id)}"
+            title="${escapeHtml(f.name)}"
+            class="pinned-thumb-item ${isActive ? 'is-active' : ''}"
+          >
+            ${thumbHtml}
+            <div class="pinned-card-caption">
+              <span class="pinned-style-badge">#${idx + 1}</span>
+              <span class="text-[10px] sm:text-[11px] font-semibold truncate drop-shadow">${escapeHtml(displayName)}</span>
+            </div>
+            <button
+              type="button"
+              data-pin-remove-id="${escapeHtml(f.id)}"
+              title="Lepas pin"
+              aria-label="Lepas pin ${escapeHtml(f.name)}"
+              class="pinned-unpin-btn"
+            >
+              <svg class="w-3 h-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      els.pinnedThumbsTrack.querySelectorAll('.pinned-thumb-item').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.pinned-unpin-btn')) return;
+          openPinnedFile(card.dataset.pinOpenId);
+        });
+      });
+
+      els.pinnedThumbsTrack.querySelectorAll('.pinned-unpin-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const target = state.pinnedFiles.find(p => p.id === btn.dataset.pinRemoveId);
+          if (target) togglePinFile(target);
+        });
+      });
     }
 
     function showDynamicIsland(text) {
@@ -2752,8 +3650,10 @@
           `;
         }
 
+        const pinned = isFilePinned(f.id);
+
         return `
-          <div data-file-idx="${originalIndex}" class="gallery-file-card gallery-card group rounded-2xl overflow-hidden cursor-pointer flex flex-col">
+          <div data-file-idx="${originalIndex}" class="gallery-file-card gallery-card ${pinned ? 'card-is-pinned' : ''} group rounded-2xl overflow-hidden cursor-pointer flex flex-col">
             <div class="aspect-square w-full relative overflow-hidden bg-black/10 dark:bg-white/5">
               ${visualContent}
               <div class="absolute top-2 left-2 flex items-center gap-1">
@@ -2762,6 +3662,20 @@
                 </span>
                 ${isLatest ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white shadow">BARU</span>` : ''}
               </div>
+              <button
+                type="button"
+                data-pin-idx="${originalIndex}"
+                title="${pinned ? 'Lepas pin' : 'Pin file ini (maks 9)'}"
+                aria-label="${pinned ? 'Lepas pin' : 'Pin file'}"
+                class="gallery-pin-btn ${pinned ? 'is-pinned' : ''}"
+              >
+                <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="${pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${pinned ? '0' : '2'}">
+                  ${pinned
+                    ? '<path d="M16 3a1 1 0 01.707.293l4 4a1 1 0 010 1.414l-2.62 2.62-.908 5.451a1 1 0 01-1.693.542l-3.779-3.779-4.793 4.793a1 1 0 01-1.414-1.414l4.793-4.793-3.779-3.779a1 1 0 01.542-1.693l5.45-.908L15.293 3.293A1 1 0 0116 3z" />'
+                    : '<path stroke-linecap="round" stroke-linejoin="round" d="M16 3l5 5-3 3-1 6-4-4-5 5-1-1 5-5-4-4 6-1 3-3z" />'
+                  }
+                </svg>
+              </button>
             </div>
             <div class="p-2.5 flex items-center justify-between gap-2">
               <p class="text-xs font-semibold truncate flex-1">${escapeHtml(f.name)}</p>
@@ -2771,9 +3685,19 @@
         `;
       }).join('');
 
+      els.galleryFilesGrid.querySelectorAll('.gallery-pin-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const file = state.files[Number(btn.dataset.pinIdx)];
+          if (file) togglePinFile(file);
+        });
+      });
+
       els.galleryFilesGrid.querySelectorAll('.gallery-file-card').forEach(card => {
-        card.addEventListener('click', () => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.gallery-pin-btn')) return;
           const idx = Number(card.dataset.fileIdx);
+          state.activePinnedFile = null;
           state.currentIndex = idx;
           recordUserInteraction();
           setViewMode('preview');
@@ -2786,6 +3710,17 @@
        NAVIGATION (NEXT / PREVIOUS / SWIPE / KEYBOARD)
        ======================================================================== */
     function goPrev() {
+      if (state.activePinnedFile) {
+        state.activePinnedFile = null;
+        if (state.files.length > 0) {
+          state.currentIndex = Math.min(Math.max(0, state.currentIndex), state.files.length - 1);
+          recordUserInteraction();
+          renderCurrentMedia('prev');
+        } else {
+          renderEmptyFolderState();
+        }
+        return;
+      }
       if (state.currentIndex > 0) {
         state.currentIndex--;
         recordUserInteraction();
@@ -2794,6 +3729,17 @@
     }
 
     function goNext() {
+      if (state.activePinnedFile) {
+        state.activePinnedFile = null;
+        if (state.files.length > 0) {
+          state.currentIndex = Math.min(Math.max(0, state.currentIndex), state.files.length - 1);
+          recordUserInteraction();
+          renderCurrentMedia('next');
+        } else {
+          renderEmptyFolderState();
+        }
+        return;
+      }
       if (state.currentIndex < state.files.length - 1) {
         state.currentIndex++;
         if (state.currentIndex === state.files.length - 1) {
@@ -2809,6 +3755,24 @@
     function updateNavControls() {
       const total = state.files.length;
       const idx = state.currentIndex;
+
+      if (state.activePinnedFile) {
+        els.btnPrev.disabled = total === 0;
+        els.btnNext.disabled = total === 0;
+        els.fileCounterText.textContent = 'File Di-pin';
+        els.latestBadge.classList.add('hidden');
+        els.latestBadge.classList.remove('inline-flex');
+        if (els.pinnedViewBadge) {
+          els.pinnedViewBadge.classList.remove('hidden');
+          els.pinnedViewBadge.classList.add('inline-flex');
+        }
+        return;
+      }
+
+      if (els.pinnedViewBadge) {
+        els.pinnedViewBadge.classList.add('hidden');
+        els.pinnedViewBadge.classList.remove('inline-flex');
+      }
 
       els.btnPrev.disabled = total <= 1 || idx <= 0;
       els.btnNext.disabled = total <= 1 || idx >= total - 1;
@@ -2849,6 +3813,7 @@
       if (els.btnCopyFileLinkPortrait) els.btnCopyFileLinkPortrait.dataset.url = '';
       els.btnMuteToggle.classList.add('hidden');
       els.btnMuteToggle.classList.remove('flex');
+      updateCurrentPinButtonUI();
     }
 
     function renderMediaFallbackCard(file, info, fileDriveUrl, animClass, noteText) {
@@ -2908,10 +3873,12 @@
     }
 
     function renderCurrentMedia(direction = 'appear') {
-      const file = state.files[state.currentIndex];
+      const file = state.activePinnedFile || state.files[state.currentIndex];
       if (!file) return;
 
       updateNavControls();
+      updateCurrentPinButtonUI();
+      renderPinnedSection();
 
       const animClass = direction === 'next' ? 'anim-next' : direction === 'prev' ? 'anim-prev' : 'anim-appear';
       const info = getFileCategoryInfo(file);
@@ -2920,8 +3887,9 @@
       const fileDriveUrl = file.viewUrl || `https://drive.google.com/file/d/${file.id}/view?usp=sharing`;
       renderSingleCanvasQR(els.qrFileCanvas, fileDriveUrl, 320);
 
+      const displayBadgeNumber = state.activePinnedFile ? 'PIN' : `#${state.currentIndex + 1}`;
       els.sidebarMediaBadge.textContent = info.label;
-      els.sidebarNumberBadge.textContent = `#${state.currentIndex + 1}`;
+      els.sidebarNumberBadge.textContent = displayBadgeNumber;
       els.sidebarFileName.textContent = file.name;
       const sizeStr = formatFileSize(file.size);
       const timeStr = formatTimestamp(file.createdTime || file.createdAt);
@@ -2930,7 +3898,7 @@
 
       // Sync Portrait Mode compact QR overlay details
       if (els.qrPortraitBadge) els.qrPortraitBadge.textContent = info.label;
-      if (els.qrPortraitNum) els.qrPortraitNum.textContent = `#${state.currentIndex + 1}`;
+      if (els.qrPortraitNum) els.qrPortraitNum.textContent = displayBadgeNumber;
       if (els.qrPortraitFileName) els.qrPortraitFileName.textContent = file.name;
       if (els.btnCopyFileLinkPortrait) els.btnCopyFileLinkPortrait.dataset.url = fileDriveUrl;
 
@@ -3289,6 +4257,19 @@
       els.btnPrev.addEventListener('click', goPrev);
       els.btnNext.addEventListener('click', goNext);
       els.btnMuteToggle.addEventListener('click', toggleVideoSound);
+      els.btnPinCurrent.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const activeFile = getActiveDisplayedFile();
+        if (activeFile) togglePinFile(activeFile);
+      });
+      els.btnExpandPinned.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPinnedExpanded(!state.isPinnedExpanded);
+      });
+      els.btnClearAllPins.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearAllPinnedFiles();
+      });
       els.btnJumpLatest.addEventListener('click', jumpToLatestFile);
       els.btnCopyFileLink.addEventListener('click', () => {
         copyTextToClipboard(els.btnCopyFileLink.dataset.url);
@@ -3325,12 +4306,14 @@
         if (e.key === 'Escape') {
           if (state.isFolderModalOpen) {
             closeFolderQrModal();
+          } else if (state.isPinnedExpanded) {
+            setPinnedExpanded(false);
           } else if (state.isPortraitMode && state.isPortraitTopBarOpen) {
             setPortraitTopBarOpen(false);
           }
           return;
         }
-        if (els.stationScreen.classList.contains('screen-hidden') || state.isFolderModalOpen || state.viewMode !== 'preview') return;
+        if (els.stationScreen.classList.contains('screen-hidden') || state.isFolderModalOpen || state.isPinnedExpanded || state.viewMode !== 'preview') return;
 
         if (e.key === 'ArrowLeft') {
           goPrev();
