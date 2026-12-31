@@ -1277,6 +1277,374 @@
       border-color: rgba(255, 159, 10, 0.72);
       box-shadow: 0 0 0 1px rgba(255, 159, 10, 0.32), 0 8px 22px -6px rgba(255, 159, 10, 0.22);
     }
+
+    /* ==========================================================================
+       DUAL FOLDER SPLIT PREVIEW (LANDSCAPE SIDE-BY-SIDE & PORTRAIT STACKED)
+       ========================================================================== */
+    #dualPreviewView {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 0;
+    }
+
+    #dualPreviewView.hidden {
+      display: none !important;
+    }
+
+    @media (min-width: 768px) {
+      #stationScreen:not(.portrait-mode) #dualPreviewView {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr);
+        gap: 14px;
+      }
+    }
+
+    /* Portrait Mode Dual Preview: full-screen stacked top & bottom */
+    #stationScreen.portrait-mode #dualPreviewView:not(.hidden) {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      padding: calc(env(safe-area-inset-top, 0px) + 46px) 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
+      gap: 8px;
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      z-index: 20;
+      transition: height 0.45s var(--spring-fluid), padding-top 0.5s var(--spring-fluid);
+    }
+
+    #stationScreen.portrait-mode.topbar-open #dualPreviewView:not(.hidden) {
+      padding-top: calc(env(safe-area-inset-top, 0px) + var(--portrait-header-h, 72px) + 56px);
+    }
+
+    #stationScreen.portrait-mode.has-pinned #dualPreviewView:not(.hidden) {
+      height: calc(100dvh - var(--pinned-dock-h) - env(safe-area-inset-bottom, 0px) - 18px);
+      padding-bottom: 0;
+    }
+
+    .dual-panel {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #07070A;
+    }
+
+    html:not(.dark) .dual-panel {
+      background: #E8E8EE;
+    }
+
+    @media (min-width: 640px) {
+      .dual-panel {
+        border-radius: 28px;
+      }
+    }
+
+    .dual-ambient-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .dual-ambient-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.18);
+      filter: blur(36px) saturate(160%) brightness(0.58);
+      transition: opacity 0.45s ease;
+    }
+
+    html:not(.dark) .dual-ambient-bg img {
+      filter: blur(38px) saturate(150%) brightness(1.06);
+      opacity: 0.56;
+    }
+
+    .dual-media-stage {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 10px 10px;
+    }
+
+    @media (min-width: 768px) {
+      #stationScreen:not(.portrait-mode) .dual-media-stage {
+        padding: 58px 16px 16px;
+      }
+    }
+
+    .dual-media-stage > img,
+    .dual-media-stage > video,
+    .dual-media-stage > iframe {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      border-radius: 16px;
+      object-fit: contain;
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .dual-media-stage > iframe {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Compact Glass Header Bar inside each Dual Panel */
+    .dual-panel-bar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 16px;
+      background: rgba(18, 18, 22, 0.48);
+      backdrop-filter: blur(22px) saturate(210%);
+      -webkit-backdrop-filter: blur(22px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+    }
+
+    html:not(.dark) .dual-panel-bar {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      color: #1D1D1F;
+    }
+
+    .dual-folder-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: inherit;
+      border-radius: 10px;
+      padding: 4px 26px 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      max-width: 100%;
+      min-width: 0;
+      cursor: pointer;
+      outline: none;
+      text-overflow: ellipsis;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dual-folder-select:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .dual-folder-select option {
+      background: #1C1C1E;
+      color: #FFFFFF;
+    }
+
+    html:not(.dark) .dual-folder-select {
+      background: rgba(0, 0, 0, 0.06);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    html:not(.dark) .dual-folder-select option {
+      background: #FFFFFF;
+      color: #1D1D1F;
+    }
+
+    .dual-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.25s var(--spring-bounce), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    html:not(.dark) .dual-icon-btn {
+      background: rgba(0, 0, 0, 0.06);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .dual-icon-btn:hover {
+      transform: scale(1.06);
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .dual-icon-btn.is-pinned {
+      background: #FF9F0A !important;
+      border-color: rgba(255, 224, 150, 0.8) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 12px rgba(255, 159, 10, 0.4);
+    }
+
+    .dual-nav-btn {
+      position: absolute;
+      top: 52%;
+      transform: translateY(-50%);
+      z-index: 25;
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: rgba(18, 18, 24, 0.26);
+      backdrop-filter: blur(16px) saturate(190%);
+      -webkit-backdrop-filter: blur(16px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.3s var(--spring-bounce), background-color 0.25s ease, opacity 0.25s ease;
+    }
+
+    html:not(.dark) .dual-nav-btn {
+      background: rgba(255, 255, 255, 0.42);
+      border-color: rgba(255, 255, 255, 0.72);
+      color: #1D1D1F;
+    }
+
+    .dual-nav-btn:hover:not(:disabled) {
+      transform: translateY(-50%) scale(1.08);
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    .dual-nav-btn:disabled {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .dual-counter-pill {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 28;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(18, 18, 22, 0.48);
+      backdrop-filter: blur(20px) saturate(200%);
+      -webkit-backdrop-filter: blur(20px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    html:not(.dark) .dual-counter-pill {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(255, 255, 255, 0.85);
+      color: #1D1D1F;
+    }
+
+    .dual-qr-card {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 28;
+      padding: 6px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: rgba(18, 18, 22, 0.46);
+      backdrop-filter: blur(24px) saturate(210%);
+      -webkit-backdrop-filter: blur(24px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      color: #FFFFFF;
+      max-width: 118px;
+    }
+
+    html:not(.dark) .dual-qr-card {
+      background: rgba(255, 255, 255, 0.76);
+      border-color: rgba(255, 255, 255, 0.9);
+      color: #1D1D1F;
+    }
+
+    .dual-qr-frame {
+      width: 68px;
+      height: 68px;
+      background: #FFFFFF;
+      padding: 4px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    @media (min-width: 1024px) {
+      #stationScreen:not(.portrait-mode) .dual-qr-frame {
+        width: 96px;
+        height: 96px;
+        padding: 6px;
+        border-radius: 14px;
+      }
+      #stationScreen:not(.portrait-mode) .dual-qr-card {
+        max-width: 144px;
+        padding: 8px;
+        border-radius: 22px;
+      }
+      #stationScreen:not(.portrait-mode) .dual-nav-btn {
+        width: 44px;
+        height: 44px;
+      }
+    }
+
+    #stationScreen.portrait-mode.has-pinned .dual-qr-frame {
+      width: 58px;
+      height: 58px;
+    }
+
+    /* Custom Dual Folder Link Modal */
+    #dualCustomFolderModal {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s var(--spring-fluid), visibility 0.3s ease;
+    }
+
+    #dualCustomFolderModal.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-blue-500 selection:text-white">
@@ -1551,28 +1919,42 @@
 
       <!-- Center / Right: View Mode Switcher (Preview vs Galeri) & Action Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Segmented Toggle: Preview / Galeri -->
+        <!-- Segmented Toggle: Preview / 2 Folder / Galeri -->
         <div class="inline-flex p-1 rounded-xl sm:rounded-2xl" style="background: var(--bg-subtle);">
           <button
             type="button"
             id="btnModePreview"
-            class="apple-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold bg-[#007AFF] text-white shadow-sm"
+            class="apple-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold bg-[#007AFF] text-white shadow-sm"
+            title="Preview 1 Folder"
           >
             <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
             </svg>
-            <span>Preview</span>
+            <span class="hidden sm:inline">Preview</span>
+          </button>
+          <button
+            type="button"
+            id="btnModeDual"
+            class="apple-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold opacity-75 hover:opacity-100"
+            title="Preview 2 Folder Sekaligus"
+          >
+            <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="7.5" height="16" rx="1.8" />
+              <rect x="13.5" y="4" width="7.5" height="16" rx="1.8" />
+            </svg>
+            <span>2 Folder</span>
           </button>
           <button
             type="button"
             id="btnModeGallery"
-            class="apple-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold opacity-75 hover:opacity-100"
+            class="apple-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold opacity-75 hover:opacity-100"
+            title="Lihat Galeri & Subfolder"
           >
             <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
             </svg>
-            <span>Galeri</span>
+            <span class="hidden sm:inline">Galeri</span>
             <span id="galleryCountBadge" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-black/15 dark:bg-white/15">0</span>
           </button>
         </div>
@@ -1864,6 +2246,158 @@
     </div>
 
     <!-- ======================================================================
+         VIEW A2: DUAL FOLDER SPLIT PREVIEW (SIDE-BY-SIDE / STACKED IN PORTRAIT)
+         ====================================================================== -->
+    <div id="dualPreviewView" class="hidden flex-1 min-h-0 relative z-20 anim-appear">
+
+      <!-- PANEL A (Left in Landscape / Top in Portrait) -->
+      <section id="dualPanelA" class="dual-panel apple-glass" aria-label="Preview Folder A">
+        <div id="dualBackdropA" class="dual-ambient-bg" aria-hidden="true"></div>
+
+        <!-- Panel A Floating Glass Toolbar -->
+        <div class="dual-panel-bar">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="px-1.5 py-0.5 rounded-md bg-blue-500 text-white text-[10px] font-extrabold font-mono shrink-0">A</span>
+            <div class="relative min-w-0 flex-1 max-w-[260px]">
+              <select id="dualSelectA" class="dual-folder-select w-full truncate" aria-label="Pilih Folder A"></select>
+              <svg class="w-3.5 h-3.5 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+            <button type="button" id="dualAddLinkA" class="dual-icon-btn" title="Tambah link folder Drive lain ke Panel A" aria-label="Tambah link folder A">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" id="dualMuteA" class="hidden dual-icon-btn" title="Suara Video Folder A" aria-label="Suara Video Folder A">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+            </button>
+            <button type="button" id="dualPinA" class="hidden dual-icon-btn" title="Pin file dari Folder A" aria-label="Pin file Folder A">
+              <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 3l5 5-3 3-1 6-4-4-5 5-1-1 5-5-4-4 6-1 3-3z" />
+              </svg>
+            </button>
+            <button type="button" id="dualFolderQrA" class="dual-icon-btn" title="QR Folder A" aria-label="QR Folder A">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="dualMediaA" class="dual-media-stage"></div>
+
+        <button type="button" id="dualPrevA" class="dual-nav-btn left-2 sm:left-3" aria-label="File sebelumnya di Folder A">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <button type="button" id="dualNextA" class="dual-nav-btn right-2 sm:right-3" aria-label="File berikutnya di Folder A">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <div class="dual-counter-pill">
+          <span id="dualCounterA" class="font-mono">0 / 0</span>
+          <span id="dualLatestBadgeA" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-500/25 text-emerald-400 text-[9px] uppercase">Baru</span>
+          <button type="button" id="dualJumpLatestA" class="hidden px-1.5 py-0.5 rounded-full bg-[#0A84FF] text-white text-[9px] font-bold">Lihat</button>
+        </div>
+
+        <div id="dualQrCardA" class="hidden dual-qr-card">
+          <div class="dual-qr-frame">
+            <canvas id="dualQrCanvasA" class="w-full h-full block rounded-md"></canvas>
+          </div>
+          <div class="w-full flex items-center justify-between gap-1 px-0.5">
+            <span id="dualQrNameA" class="text-[9px] font-semibold truncate flex-1">Scan</span>
+            <button type="button" id="dualCopyA" class="shrink-0 w-5 h-5 rounded-full flex items-center justify-center bg-white/20 hover:bg-white/30" title="Salin Link File A">
+              <svg class="w-2.5 h-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL B (Right in Landscape / Bottom in Portrait) -->
+      <section id="dualPanelB" class="dual-panel apple-glass" aria-label="Preview Folder B">
+        <div id="dualBackdropB" class="dual-ambient-bg" aria-hidden="true"></div>
+
+        <!-- Panel B Floating Glass Toolbar -->
+        <div class="dual-panel-bar">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-500 text-white text-[10px] font-extrabold font-mono shrink-0">B</span>
+            <div class="relative min-w-0 flex-1 max-w-[260px]">
+              <select id="dualSelectB" class="dual-folder-select w-full truncate" aria-label="Pilih Folder B"></select>
+              <svg class="w-3.5 h-3.5 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+            <button type="button" id="dualAddLinkB" class="dual-icon-btn" title="Tambah link folder Drive lain ke Panel B" aria-label="Tambah link folder B">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" id="dualMuteB" class="hidden dual-icon-btn" title="Suara Video Folder B" aria-label="Suara Video Folder B">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+            </button>
+            <button type="button" id="dualPinB" class="hidden dual-icon-btn" title="Pin file dari Folder B" aria-label="Pin file Folder B">
+              <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 3l5 5-3 3-1 6-4-4-5 5-1-1 5-5-4-4 6-1 3-3z" />
+              </svg>
+            </button>
+            <button type="button" id="dualFolderQrB" class="dual-icon-btn" title="QR Folder B" aria-label="QR Folder B">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="dualMediaB" class="dual-media-stage"></div>
+
+        <button type="button" id="dualPrevB" class="dual-nav-btn left-2 sm:left-3" aria-label="File sebelumnya di Folder B">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <button type="button" id="dualNextB" class="dual-nav-btn right-2 sm:right-3" aria-label="File berikutnya di Folder B">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <div class="dual-counter-pill">
+          <span id="dualCounterB" class="font-mono">0 / 0</span>
+          <span id="dualLatestBadgeB" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-500/25 text-emerald-400 text-[9px] uppercase">Baru</span>
+          <button type="button" id="dualJumpLatestB" class="hidden px-1.5 py-0.5 rounded-full bg-[#0A84FF] text-white text-[9px] font-bold">Lihat</button>
+        </div>
+
+        <div id="dualQrCardB" class="hidden dual-qr-card">
+          <div class="dual-qr-frame">
+            <canvas id="dualQrCanvasB" class="w-full h-full block rounded-md"></canvas>
+          </div>
+          <div class="w-full flex items-center justify-between gap-1 px-0.5">
+            <span id="dualQrNameB" class="text-[9px] font-semibold truncate flex-1">Scan</span>
+            <button type="button" id="dualCopyB" class="shrink-0 w-5 h-5 rounded-full flex items-center justify-center bg-white/20 hover:bg-white/30" title="Salin Link File B">
+              <svg class="w-2.5 h-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================================
          VIEW B: SCROLLABLE GALLERY GRID (SUBFOLDERS + ALL FILE TYPES)
          ====================================================================== -->
     <div id="galleryGridView" class="hidden flex-1 min-h-0 apple-glass rounded-[28px] sm:rounded-[32px] p-4 sm:p-6 overflow-y-auto apple-scroll relative z-20 anim-appear">
@@ -1959,6 +2493,37 @@
   </main>
 
   <!-- ========================================================================
+       ADD CUSTOM GOOGLE DRIVE FOLDER LINK MODAL (FOR DUAL PREVIEW PANEL)
+       ======================================================================== -->
+  <div id="dualCustomFolderModal" role="dialog" aria-modal="true" aria-labelledby="dualModalTitle">
+    <div class="apple-glass-elevated relative w-full max-w-sm rounded-[28px] p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="dualModalTitle" class="text-base font-bold">Tambah Folder ke Panel</h3>
+        <button type="button" id="btnCloseDualModal" class="apple-btn w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--bg-subtle);" aria-label="Tutup">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="inputDualFolderLabel" class="block text-[11px] font-semibold uppercase tracking-wider mb-1" style="color: var(--text-secondary);">Nama Label (Opsional)</label>
+          <input id="inputDualFolderLabel" type="text" placeholder="Contoh: Hasil AI Style / Kamera B" class="apple-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium" />
+        </div>
+        <div>
+          <label for="inputDualFolderUrl" class="block text-[11px] font-semibold uppercase tracking-wider mb-1" style="color: var(--text-secondary);">Link Folder Google Drive</label>
+          <input id="inputDualFolderUrl" type="url" placeholder="https://drive.google.com/drive/folders/..." class="apple-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium" />
+        </div>
+        <p id="dualModalError" class="hidden text-xs font-medium text-red-500"></p>
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" id="btnCancelDualModal" class="apple-btn flex-1 py-2.5 rounded-xl text-xs font-semibold" style="background: var(--bg-subtle);">Batal</button>
+        <button type="button" id="btnSaveDualFolder" class="apple-btn flex-1 py-2.5 rounded-xl bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs font-semibold shadow-md">Tampilkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        FOLDER / SUBFOLDER QR POP-UP MODAL
        ======================================================================== -->
   <div id="folder-qr-modal" role="dialog" aria-modal="true" aria-labelledby="modalEventTitle">
@@ -2050,7 +2615,13 @@
       qrFileInstance: null,
       qrFolderInstance: null,
       isFolderModalOpen: false,
-      demoCounter: 6
+      demoCounter: 6,
+      knownFolders: [], // [{ id, name, url }]
+      dualTargetPanel: 'B',
+      dualPanels: {
+        A: { folderId: '', folderName: '', folderUrl: '', files: [], currentIndex: -1, lastSig: '', isFetching: false, pollTimer: null, reqToken: 0, isMuted: true, hasNew: false, qrInstance: null },
+        B: { folderId: '', folderName: '', folderUrl: '', files: [], currentIndex: -1, lastSig: '', isFetching: false, pollTimer: null, reqToken: 0, isMuted: true, hasNew: false, qrInstance: null }
+      }
     };
 
     // Demo Data: Includes Subfolders, Photos, Video, and PDF/Document files
@@ -2213,6 +2784,7 @@
       displayVendorBadge: document.getElementById('displayVendorBadge'),
       displayVendorMobile: document.getElementById('displayVendorMobile'),
       btnModePreview: document.getElementById('btnModePreview'),
+      btnModeDual: document.getElementById('btnModeDual'),
       btnModeGallery: document.getElementById('btnModeGallery'),
       galleryCountBadge: document.getElementById('galleryCountBadge'),
       btnDemoAddFile: document.getElementById('btnDemoAddFile'),
@@ -2223,6 +2795,17 @@
       btnSubfolderQrQuick: document.getElementById('btnSubfolderQrQuick'),
 
       singlePreviewView: document.getElementById('singlePreviewView'),
+      dualPreviewView: document.getElementById('dualPreviewView'),
+      dualPanelA: document.getElementById('dualPanelA'),
+      dualPanelB: document.getElementById('dualPanelB'),
+      dualCustomFolderModal: document.getElementById('dualCustomFolderModal'),
+      dualModalTitle: document.getElementById('dualModalTitle'),
+      btnCloseDualModal: document.getElementById('btnCloseDualModal'),
+      btnCancelDualModal: document.getElementById('btnCancelDualModal'),
+      btnSaveDualFolder: document.getElementById('btnSaveDualFolder'),
+      inputDualFolderLabel: document.getElementById('inputDualFolderLabel'),
+      inputDualFolderUrl: document.getElementById('inputDualFolderUrl'),
+      dualModalError: document.getElementById('dualModalError'),
       galleryGridView: document.getElementById('galleryGridView'),
       gallerySubfoldersSection: document.getElementById('gallerySubfoldersSection'),
       subfolderCountLabel: document.getElementById('subfolderCountLabel'),
@@ -2467,34 +3050,57 @@
     }
 
     /* ========================================================================
-       VIEW MODE SWITCHING (PREVIEW VS GALERI)
+       VIEW MODE SWITCHING (PREVIEW / 2 FOLDER / GALERI)
        ======================================================================== */
     function setViewMode(mode) {
       state.viewMode = mode;
-      if (mode === 'gallery') {
-        els.stationScreen.classList.add('view-gallery');
-        els.btnModeGallery.className = 'apple-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold bg-[#007AFF] text-white shadow-sm';
-        els.btnModePreview.className = 'apple-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold opacity-75 hover:opacity-100';
+      const activeCls = 'apple-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold bg-[#007AFF] text-white shadow-sm';
+      const inactiveCls = 'apple-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold opacity-75 hover:opacity-100';
 
-        // Pause playing video when switching to gallery grid
+      els.btnModePreview.className = mode === 'preview' ? activeCls : inactiveCls;
+      els.btnModeDual.className = mode === 'dual' ? activeCls : inactiveCls;
+      els.btnModeGallery.className = mode === 'gallery' ? activeCls : inactiveCls;
+
+      if (mode !== 'preview') {
         const activeVideo = els.mediaContainer.querySelector('video');
         if (activeVideo) activeVideo.pause();
+      }
+      if (mode !== 'dual') {
+        stopDualPolling();
+        pauseDualVideos();
+      }
 
+      if (mode === 'gallery') {
+        els.stationScreen.classList.add('view-gallery');
         els.singlePreviewView.classList.add('hidden');
+        els.dualPreviewView.classList.add('hidden');
         els.galleryGridView.classList.remove('hidden');
+        updateBreadcrumbUI();
         renderGalleryGrid();
+      } else if (mode === 'dual') {
+        els.stationScreen.classList.remove('view-gallery');
+        els.singlePreviewView.classList.add('hidden');
+        els.galleryGridView.classList.add('hidden');
+        els.dualPreviewView.classList.remove('hidden');
+        els.breadcrumbBar.classList.add('hidden');
+        els.breadcrumbBar.classList.remove('flex');
+        hideDynamicIsland();
+        initDualViewFolders();
+        if (state.isPortraitMode) setPortraitTopBarOpen(false);
       } else {
         els.stationScreen.classList.remove('view-gallery');
-        els.btnModePreview.className = 'apple-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold bg-[#007AFF] text-white shadow-sm';
-        els.btnModeGallery.className = 'apple-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-xs font-semibold opacity-75 hover:opacity-100';
-
         els.galleryGridView.classList.add('hidden');
+        els.dualPreviewView.classList.add('hidden');
         els.singlePreviewView.classList.remove('hidden');
+        updateBreadcrumbUI();
 
         if (state.activePinnedFile || (state.files.length > 0 && state.currentIndex >= 0)) {
           renderCurrentMedia('appear');
         } else {
           renderEmptyFolderState();
+        }
+        if (!state.isDemoMode && !state.pollTimer) {
+          triggerImmediatePoll();
         }
       }
       renderPinnedSection();
@@ -2579,6 +3185,8 @@
       state.currentIndex = -1;
       state.activePinnedFile = null;
       state.hasUnseenNewFile = false;
+      state.knownFolders = [{ id: folderId, name: `${eventName} (Utama)`, url: fullFolderUrl }];
+      resetDualPanelState();
       loadPinnedFilesForEvent(folderId);
 
       els.btnDemoAddFile.classList.add('hidden');
@@ -2616,6 +3224,9 @@
       state.activePinnedFile = null;
       state.hasUnseenNewFile = false;
       state.demoCounter = 6;
+      state.knownFolders = [{ id: 'demo-root', name: `${eventName} (Utama)`, url: state.rootFolderUrl }];
+      registerKnownFolders(DEMO_ROOT_DATA.subfolders);
+      resetDualPanelState();
       loadPinnedFilesForEvent('demo-root');
 
       els.btnDemoAddFile.classList.remove('hidden');
@@ -2650,6 +3261,16 @@
       state.files.push(newFile);
       updateGalleryCountBadge();
       if (state.viewMode === 'gallery') renderGalleryGrid();
+      if (state.viewMode === 'dual') {
+        const panelB = state.dualPanels.B;
+        if (panelB.folderId) {
+          panelB.files.push({ ...newFile, id: `demo-dual-${state.demoCounter}` });
+          panelB.currentIndex = panelB.files.length - 1;
+          renderDualPanelMedia('B', 'next');
+          showToast('File baru masuk ke Panel B!');
+        }
+        return;
+      }
       handleNewFilesArrival(prevCount);
     }
 
@@ -2688,10 +3309,14 @@
       state.pinnedFiles = [];
       setPinnedExpanded(false);
       stopTimers();
+      stopDualPolling();
+      pauseDualVideos();
+      closeDualCustomModal();
       closeFolderQrModal();
       hideDynamicIsland();
       setPortraitTopBarOpen(false);
       els.stationScreen.classList.remove('view-gallery');
+      els.dualPreviewView.classList.add('hidden');
       document.body.classList.remove('in-portrait');
       clearFileQrAndMeta();
       renderPinnedSection();
@@ -2880,7 +3505,7 @@
 
     function scheduleNextPoll(sessionSnapshot) {
       if (state.pollTimer) clearTimeout(state.pollTimer);
-      if (state.isDemoMode || state.sessionId !== sessionSnapshot) return;
+      if (state.isDemoMode || state.sessionId !== sessionSnapshot || state.viewMode === 'dual') return;
       state.pollTimer = setTimeout(() => fetchDriveFiles(), 6000);
     }
 
@@ -2987,6 +3612,7 @@
         state.subfolders = incomingSubfolders;
         state.files = incomingFiles;
         state.lastGallerySig = nextSig;
+        registerKnownFolders(incomingSubfolders);
         syncPinnedFilesWithFolder(requestedFolderId, incomingFiles);
         updateGalleryCountBadge();
 
@@ -3086,7 +3712,7 @@
     }
 
     function checkIdleTimerTick() {
-      if (state.files.length <= 1) return;
+      if (state.files.length <= 1 || state.viewMode === 'dual') return;
       if (state.viewMode === 'gallery') {
         // Don't yank guest away while browsing Gallery Grid; keep notification if new file arrived
         if (state.hasUnseenNewFile) {
@@ -3236,6 +3862,10 @@
         renderPinnedSection();
         updateCurrentPinButtonUI();
         if (state.viewMode === 'gallery') renderGalleryGrid();
+        if (state.viewMode === 'dual') {
+          updateDualPanelControls('A');
+          updateDualPanelControls('B');
+        }
         showToast('Pin dilepas');
       } else {
         if (state.pinnedFiles.length >= MAX_PINNED_FILES) {
@@ -3248,6 +3878,10 @@
         renderPinnedSection();
         updateCurrentPinButtonUI();
         if (state.viewMode === 'gallery') renderGalleryGrid();
+        if (state.viewMode === 'dual') {
+          updateDualPanelControls('A');
+          updateDualPanelControls('B');
+        }
         showToast(`File di-pin (${state.pinnedFiles.length}/${MAX_PINNED_FILES})`);
       }
     }
@@ -3269,6 +3903,10 @@
       renderPinnedSection();
       updateCurrentPinButtonUI();
       if (state.viewMode === 'gallery') renderGalleryGrid();
+      if (state.viewMode === 'dual') {
+        updateDualPanelControls('A');
+        updateDualPanelControls('B');
+      }
       showToast('Semua pin dihapus');
     }
 
@@ -3556,7 +4194,7 @@
       if (state.subfolders.length > 0) {
         els.gallerySubfoldersSection.classList.remove('hidden');
         els.gallerySubfoldersGrid.innerHTML = state.subfolders.map((sub, idx) => `
-          <div data-sub-idx="${idx}" class="subfolder-card gallery-card rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer">
+          <div data-sub-idx="${idx}" class="subfolder-card gallery-card rounded-2xl p-3.5 flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-11 h-11 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -3568,24 +4206,45 @@
                 <p class="text-[11px] opacity-65">Buka Galeri Folder</p>
               </div>
             </div>
-            <button
-              type="button"
-              data-sub-qr-idx="${idx}"
-              title="Tampilkan QR Subfolder"
-              class="sub-qr-btn apple-btn p-2 rounded-xl bg-blue-500/15 hover:bg-blue-500 text-blue-500 hover:text-white shrink-0"
-            >
-              <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-              </svg>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                data-sub-dual-idx="${idx}"
+                title="Preview 2 Folder (Split View)"
+                class="sub-dual-btn apple-btn p-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500 text-indigo-500 hover:text-white shrink-0"
+              >
+                <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="7.5" height="16" rx="1.8" />
+                  <rect x="13.5" y="4" width="7.5" height="16" rx="1.8" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-sub-qr-idx="${idx}"
+                title="Tampilkan QR Subfolder"
+                class="sub-qr-btn apple-btn p-2 rounded-xl bg-blue-500/15 hover:bg-blue-500 text-blue-500 hover:text-white shrink-0"
+              >
+                <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                </svg>
+              </button>
+            </div>
           </div>
         `).join('');
 
         els.gallerySubfoldersGrid.querySelectorAll('.subfolder-card').forEach(card => {
           card.addEventListener('click', (e) => {
-            if (e.target.closest('.sub-qr-btn')) return;
+            if (e.target.closest('.sub-qr-btn') || e.target.closest('.sub-dual-btn')) return;
             const sub = state.subfolders[Number(card.dataset.subIdx)];
             openSubfolder(sub);
+          });
+        });
+
+        els.gallerySubfoldersGrid.querySelectorAll('.sub-dual-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const sub = state.subfolders[Number(btn.dataset.subDualIdx)];
+            openDualWithSubfolder(sub);
           });
         });
 
@@ -4181,9 +4840,20 @@
       els.btnDemoMode.addEventListener('click', handleStartDemo);
       els.btnDemoAddFile.addEventListener('click', simulateDemoNewFile);
 
-      // View Mode Switcher (Preview / Galeri)
+      // View Mode Switcher (Preview / 2 Folder / Galeri)
       els.btnModePreview.addEventListener('click', () => setViewMode('preview'));
+      els.btnModeDual.addEventListener('click', () => setViewMode('dual'));
       els.btnModeGallery.addEventListener('click', () => setViewMode('gallery'));
+
+      // Dual Folder Controls & Modal
+      bindDualPanelEvents('A');
+      bindDualPanelEvents('B');
+      els.btnCloseDualModal.addEventListener('click', closeDualCustomModal);
+      els.btnCancelDualModal.addEventListener('click', closeDualCustomModal);
+      els.btnSaveDualFolder.addEventListener('click', handleSaveDualCustomFolder);
+      els.dualCustomFolderModal.addEventListener('click', (e) => {
+        if (e.target === els.dualCustomFolderModal) closeDualCustomModal();
+      });
 
       // Breadcrumb Back & Subfolder Quick QR
       els.btnBreadcrumbUp.addEventListener('click', () => {
@@ -4304,7 +4974,9 @@
       // Keyboard Escape + Arrow Navigation
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (state.isFolderModalOpen) {
+          if (els.dualCustomFolderModal && els.dualCustomFolderModal.classList.contains('is-open')) {
+            closeDualCustomModal();
+          } else if (state.isFolderModalOpen) {
             closeFolderQrModal();
           } else if (state.isPinnedExpanded) {
             setPinnedExpanded(false);
@@ -4339,6 +5011,537 @@
         if (Math.abs(diff) > 45) {
           if (diff > 0) goNext();
           else goPrev();
+        }
+      }, { passive: true });
+    }
+
+    /* ========================================================================
+       DUAL FOLDER SPLIT PREVIEW ENGINE (INDEPENDENT POLLING, QR & SWIPE)
+       ======================================================================== */
+    function getDualEls(key) {
+      return {
+        panel: document.getElementById(`dualPanel${key}`),
+        backdrop: document.getElementById(`dualBackdrop${key}`),
+        select: document.getElementById(`dualSelect${key}`),
+        addLink: document.getElementById(`dualAddLink${key}`),
+        mute: document.getElementById(`dualMute${key}`),
+        pin: document.getElementById(`dualPin${key}`),
+        folderQr: document.getElementById(`dualFolderQr${key}`),
+        media: document.getElementById(`dualMedia${key}`),
+        prev: document.getElementById(`dualPrev${key}`),
+        next: document.getElementById(`dualNext${key}`),
+        counter: document.getElementById(`dualCounter${key}`),
+        latestBadge: document.getElementById(`dualLatestBadge${key}`),
+        jumpLatest: document.getElementById(`dualJumpLatest${key}`),
+        qrCard: document.getElementById(`dualQrCard${key}`),
+        qrCanvas: document.getElementById(`dualQrCanvas${key}`),
+        qrName: document.getElementById(`dualQrName${key}`),
+        copy: document.getElementById(`dualCopy${key}`)
+      };
+    }
+
+    function registerKnownFolders(list) {
+      if (!Array.isArray(list)) return;
+      let added = false;
+      for (const f of list) {
+        if (!f || !f.id) continue;
+        if (!state.knownFolders.some(k => k.id === f.id)) {
+          state.knownFolders.push({
+            id: f.id,
+            name: f.name || 'Subfolder',
+            url: f.url || f.viewUrl || `https://drive.google.com/drive/folders/${f.id}`
+          });
+          added = true;
+        }
+      }
+      if (added && state.viewMode === 'dual') {
+        populateDualSelects();
+      }
+    }
+
+    function resetDualPanelState() {
+      stopDualPolling();
+      ['A', 'B'].forEach(key => {
+        const p = state.dualPanels[key];
+        p.folderId = '';
+        p.folderName = '';
+        p.folderUrl = '';
+        p.files = [];
+        p.currentIndex = -1;
+        p.lastSig = '';
+        p.isFetching = false;
+        p.reqToken++;
+        p.hasNew = false;
+        p.qrInstance = null;
+      });
+    }
+
+    function stopDualPolling() {
+      ['A', 'B'].forEach(key => {
+        const p = state.dualPanels[key];
+        if (p.pollTimer) {
+          clearTimeout(p.pollTimer);
+          p.pollTimer = null;
+        }
+        p.reqToken++;
+        p.isFetching = false;
+      });
+    }
+
+    function pauseDualVideos() {
+      ['A', 'B'].forEach(key => {
+        const d = getDualEls(key);
+        const v = d.media && d.media.querySelector('video');
+        if (v) v.pause();
+      });
+    }
+
+    function populateDualSelects() {
+      ['A', 'B'].forEach(key => {
+        const d = getDualEls(key);
+        const p = state.dualPanels[key];
+        if (!d.select) return;
+        d.select.innerHTML = state.knownFolders.map(f =>
+          `<option value="${escapeHtml(f.id)}" ${f.id === p.folderId ? 'selected' : ''}>${escapeHtml(f.name)}</option>`
+        ).join('');
+      });
+    }
+
+    function initDualViewFolders() {
+      registerKnownFolders(state.subfolders);
+
+      const nonRoot = state.knownFolders.filter(f => f.id !== state.rootFolderId);
+      const pA = state.dualPanels.A;
+      const pB = state.dualPanels.B;
+
+      if (!pA.folderId) {
+        const pickA = nonRoot.length >= 2 ? nonRoot[0] : state.knownFolders[0];
+        if (pickA) setDualPanelFolder('A', pickA, { skipPoll: true });
+      }
+      if (!pB.folderId) {
+        const pickB = nonRoot.length >= 2
+          ? nonRoot[1]
+          : (nonRoot.length === 1 ? nonRoot[0] : state.knownFolders[0]);
+        if (pickB) setDualPanelFolder('B', pickB, { skipPoll: true });
+      }
+
+      populateDualSelects();
+      ['A', 'B'].forEach(key => {
+        if (state.dualPanels[key].folderId) {
+          fetchDualPanelFiles(key, { force: true });
+        }
+      });
+    }
+
+    function openDualWithSubfolder(sub) {
+      if (!sub || !sub.id) return;
+      registerKnownFolders(state.subfolders);
+      registerKnownFolders([sub]);
+      const other = state.knownFolders.find(f => f.id !== sub.id) || state.knownFolders[0];
+      setDualPanelFolder('A', {
+        id: sub.id,
+        name: sub.name,
+        url: sub.url || `https://drive.google.com/drive/folders/${sub.id}`
+      }, { skipPoll: true });
+      if (other) {
+        setDualPanelFolder('B', other, { skipPoll: true });
+      }
+      setViewMode('dual');
+    }
+
+    function setDualPanelFolder(key, folder, options = {}) {
+      if (!folder || !folder.id) return;
+      const p = state.dualPanels[key];
+      if (p.pollTimer) {
+        clearTimeout(p.pollTimer);
+        p.pollTimer = null;
+      }
+      p.reqToken++;
+      p.folderId = folder.id;
+      p.folderName = folder.name || 'Folder';
+      p.folderUrl = folder.url || `https://drive.google.com/drive/folders/${folder.id}`;
+      p.files = [];
+      p.currentIndex = -1;
+      p.lastSig = '';
+      p.isFetching = false;
+      p.hasNew = false;
+
+      populateDualSelects();
+
+      if (!options.skipPoll && state.viewMode === 'dual') {
+        fetchDualPanelFiles(key, { force: true });
+      }
+    }
+
+    function renderDualEmptyState(key, title, subtitle) {
+      const d = getDualEls(key);
+      if (d.backdrop) d.backdrop.innerHTML = '';
+      const oldVideo = d.media.querySelector('video');
+      if (oldVideo) { oldVideo.pause(); oldVideo.src = ''; }
+      d.media.innerHTML = `
+        <div class="text-center p-4 max-w-xs anim-appear">
+          <p class="text-xs sm:text-sm font-bold">${escapeHtml(title)}</p>
+          <p class="text-[11px] mt-1 opacity-70">${escapeHtml(subtitle)}</p>
+        </div>
+      `;
+      d.qrCard.classList.add('hidden');
+      d.pin.classList.add('hidden');
+      d.mute.classList.add('hidden');
+      d.counter.textContent = '0 / 0';
+      d.latestBadge.classList.add('hidden');
+      d.jumpLatest.classList.add('hidden');
+      d.prev.disabled = true;
+      d.next.disabled = true;
+    }
+
+    function scheduleDualPanelPoll(key, token, sessionSnapshot) {
+      const p = state.dualPanels[key];
+      if (p.pollTimer) clearTimeout(p.pollTimer);
+      if (state.isDemoMode || state.viewMode !== 'dual' || state.sessionId !== sessionSnapshot || p.reqToken !== token) return;
+      p.pollTimer = setTimeout(() => fetchDualPanelFiles(key), 6500);
+    }
+
+    async function fetchDualPanelFiles(key, options = {}) {
+      const p = state.dualPanels[key];
+      if (!p.folderId) {
+        renderDualEmptyState(key, 'Pilih Folder', 'Gunakan dropdown di atas untuk memilih folder.');
+        return;
+      }
+
+      if (state.isDemoMode) {
+        const list = p.folderId === 'demo-root'
+          ? [...DEMO_ROOT_DATA.files]
+          : [...(DEMO_SUBFOLDER_FILES[p.folderId] || [])];
+        p.files = list;
+        p.currentIndex = list.length > 0 ? list.length - 1 : -1;
+        if (list.length === 0) {
+          renderDualEmptyState(key, 'Folder Kosong', 'Belum ada file di folder ini.');
+        } else {
+          renderDualPanelMedia(key, 'appear');
+        }
+        return;
+      }
+
+      if (p.isFetching && !options.force) return;
+      const requestedFolderId = p.folderId;
+      const sessionSnapshot = state.sessionId;
+      const token = ++p.reqToken;
+      p.isFetching = true;
+
+      if (p.files.length === 0) {
+        renderDualEmptyState(key, 'Memuat...', `Menghubungkan ke ${p.folderName}`);
+      }
+
+      try {
+        const endpoint = `${state.gasUrl}?folderId=${encodeURIComponent(requestedFolderId)}&_t=${Date.now()}`;
+        let data;
+        try {
+          const response = await fetch(endpoint);
+          if (!response.ok) throw new Error('Fetch failed');
+          data = await response.json();
+        } catch (_) {
+          data = await fetchDriveFilesJsonp(endpoint);
+        }
+
+        if (state.sessionId !== sessionSnapshot || state.viewMode !== 'dual' || p.reqToken !== token || p.folderId !== requestedFolderId) return;
+        if (data && (data.error || data.status === 'error')) throw new Error(data.error || data.message || 'Error');
+
+        const incomingSubs = Array.isArray(data.subfolders) ? data.subfolders : [];
+        if (incomingSubs.length > 0) registerKnownFolders(incomingSubs);
+
+        const incomingFiles = Array.isArray(data.files) ? data.files : [];
+        incomingFiles.sort((a, b) => getFileTimestamp(a) - getFileTimestamp(b));
+
+        const prevCount = p.files.length;
+        const prevLatestId = prevCount > 0 ? p.files[prevCount - 1].id : null;
+        const prevCurrentId = (p.currentIndex >= 0 && p.files[p.currentIndex]) ? p.files[p.currentIndex].id : null;
+        const newLatestId = incomingFiles.length > 0 ? incomingFiles[incomingFiles.length - 1].id : null;
+        const nextSig = getListSignature([], incomingFiles);
+
+        p.files = incomingFiles;
+        p.lastSig = nextSig;
+        syncPinnedFilesWithFolder(requestedFolderId, incomingFiles);
+
+        if (incomingFiles.length === 0) {
+          p.currentIndex = -1;
+          p.hasNew = false;
+          renderDualEmptyState(key, 'Folder Kosong', 'Menunggu file baru masuk ke Google Drive.');
+          return;
+        }
+
+        if (prevCount === 0) {
+          p.currentIndex = incomingFiles.length - 1;
+          p.hasNew = false;
+          renderDualPanelMedia(key, 'appear');
+          return;
+        }
+
+        const wasAtLatest = prevCurrentId === prevLatestId;
+        const foundIdx = prevCurrentId ? incomingFiles.findIndex(f => f.id === prevCurrentId) : -1;
+        if (foundIdx >= 0) {
+          p.currentIndex = foundIdx;
+        } else {
+          p.currentIndex = Math.min(Math.max(0, p.currentIndex), incomingFiles.length - 1);
+        }
+
+        if (newLatestId !== prevLatestId || incomingFiles.length > prevCount) {
+          if (wasAtLatest) {
+            p.currentIndex = incomingFiles.length - 1;
+            p.hasNew = false;
+            renderDualPanelMedia(key, 'next');
+          } else {
+            p.hasNew = true;
+            updateDualPanelControls(key);
+          }
+        } else if (foundIdx < 0) {
+          renderDualPanelMedia(key, 'appear');
+        } else {
+          updateDualPanelControls(key);
+        }
+      } catch (err) {
+        if (p.files.length === 0 && p.reqToken === token) {
+          renderDualEmptyState(key, 'Gagal Memuat Folder', 'Coba periksa izin link folder atau koneksi.');
+        }
+      } finally {
+        if (p.reqToken === token) p.isFetching = false;
+        scheduleDualPanelPoll(key, token, sessionSnapshot);
+      }
+    }
+
+    function updateDualPanelControls(key) {
+      const p = state.dualPanels[key];
+      const d = getDualEls(key);
+      const total = p.files.length;
+      const idx = p.currentIndex;
+
+      d.prev.disabled = total <= 1 || idx <= 0;
+      d.next.disabled = total <= 1 || idx >= total - 1;
+      d.counter.textContent = total === 0 ? '0 / 0' : `${idx + 1} / ${total}`;
+
+      const isLatest = total > 0 && idx === total - 1;
+      d.latestBadge.classList.toggle('hidden', !isLatest);
+      d.jumpLatest.classList.toggle('hidden', !(p.hasNew && !isLatest));
+
+      const file = (idx >= 0 && p.files[idx]) ? p.files[idx] : null;
+      if (file) {
+        const pinned = isFilePinned(file.id);
+        d.pin.classList.remove('hidden');
+        d.pin.classList.toggle('is-pinned', pinned);
+        d.pin.title = pinned ? 'Lepas pin file ini' : `Pin file ini (maks ${MAX_PINNED_FILES})`;
+        const svg = d.pin.querySelector('svg');
+        if (svg) svg.setAttribute('fill', pinned ? 'currentColor' : 'none');
+      } else {
+        d.pin.classList.add('hidden');
+      }
+    }
+
+    function renderDualPanelQR(key, url) {
+      const p = state.dualPanels[key];
+      const d = getDualEls(key);
+      if (!d.qrCanvas || !url || typeof QRious === 'undefined') return;
+      try {
+        if (p.qrInstance) {
+          p.qrInstance.value = url;
+          p.qrInstance.size = 200;
+          return;
+        }
+        p.qrInstance = new QRious({
+          element: d.qrCanvas,
+          value: url,
+          size: 200,
+          background: '#ffffff',
+          foreground: '#000000',
+          level: 'M'
+        });
+      } catch (_) {}
+    }
+
+    function renderDualPanelMedia(key, direction = 'appear') {
+      const p = state.dualPanels[key];
+      const d = getDualEls(key);
+      const file = p.files[p.currentIndex];
+      if (!file) {
+        renderDualEmptyState(key, 'Folder Kosong', 'Belum ada file di folder ini.');
+        return;
+      }
+
+      updateDualPanelControls(key);
+      const animClass = direction === 'next' ? 'anim-next' : direction === 'prev' ? 'anim-prev' : 'anim-appear';
+      const info = getFileCategoryInfo(file);
+      const fileUrl = file.viewUrl || `https://drive.google.com/file/d/${file.id}/view?usp=sharing`;
+
+      renderDualPanelQR(key, fileUrl);
+      d.qrCard.classList.remove('hidden');
+      d.qrName.textContent = file.name;
+      d.copy.dataset.url = fileUrl;
+
+      const oldVideo = d.media.querySelector('video');
+      if (oldVideo) { oldVideo.pause(); oldVideo.src = ''; }
+      d.media.innerHTML = '';
+      if (d.backdrop) d.backdrop.innerHTML = '';
+
+      if (info.kind === 'video') {
+        d.mute.classList.remove('hidden');
+        const videoEl = document.createElement('video');
+        videoEl.src = file.isDemo ? file.directUrl : `https://drive.google.com/uc?export=download&id=${file.id}`;
+        videoEl.autoplay = true;
+        videoEl.loop = true;
+        videoEl.playsInline = true;
+        videoEl.muted = p.isMuted;
+        videoEl.controls = true;
+        videoEl.className = animClass;
+        videoEl.addEventListener('error', () => {
+          if (!file.isDemo) {
+            d.mute.classList.add('hidden');
+            d.media.innerHTML = `<iframe src="https://drive.google.com/file/d/${file.id}/preview" allow="autoplay; fullscreen" class="${animClass} border-0 shadow-xl"></iframe>`;
+          } else {
+            d.media.innerHTML = renderMediaFallbackCard(file, info, fileUrl, animClass, 'Video tidak dapat diputar di browser.');
+          }
+        });
+        d.media.appendChild(videoEl);
+      } else if (info.kind === 'image') {
+        d.mute.classList.add('hidden');
+        const primary = file.isDemo ? file.directUrl : `https://drive.google.com/thumbnail?id=${file.id}&sz=w1600`;
+        const fallback = file.isDemo ? file.directUrl : `https://lh3.googleusercontent.com/d/${file.id}`;
+
+        const bg = document.createElement('img');
+        bg.src = primary;
+        bg.alt = '';
+        bg.onerror = () => { bg.style.opacity = '0'; };
+        d.backdrop.appendChild(bg);
+
+        const img = document.createElement('img');
+        img.src = primary;
+        img.alt = file.name;
+        img.draggable = false;
+        img.className = animClass;
+        let tried = false;
+        img.onerror = () => {
+          if (!tried && fallback !== primary) {
+            tried = true;
+            img.src = fallback;
+            bg.src = fallback;
+          } else {
+            d.media.innerHTML = renderMediaFallbackCard(file, info, fileUrl, animClass, 'Preview gagal dimuat. Scan QR untuk membuka file.');
+          }
+        };
+        d.media.appendChild(img);
+      } else {
+        d.mute.classList.add('hidden');
+        if (!file.isDemo && (info.kind === 'doc' || info.kind === 'audio')) {
+          d.media.innerHTML = `<iframe src="https://drive.google.com/file/d/${file.id}/preview" allow="autoplay" class="${animClass} border-0 bg-white"></iframe>`;
+        } else {
+          d.media.innerHTML = renderMediaFallbackCard(file, info, fileUrl, animClass);
+        }
+      }
+    }
+
+    function openDualCustomModal(key) {
+      state.dualTargetPanel = key;
+      els.dualModalTitle.textContent = `Tambah Folder ke Panel ${key}`;
+      els.inputDualFolderLabel.value = '';
+      els.inputDualFolderUrl.value = '';
+      els.dualModalError.classList.add('hidden');
+      els.dualCustomFolderModal.classList.add('is-open');
+      setTimeout(() => els.inputDualFolderUrl.focus(), 60);
+    }
+
+    function closeDualCustomModal() {
+      if (els.dualCustomFolderModal) {
+        els.dualCustomFolderModal.classList.remove('is-open');
+      }
+    }
+
+    function handleSaveDualCustomFolder() {
+      const url = els.inputDualFolderUrl.value.trim();
+      const label = els.inputDualFolderLabel.value.trim();
+      const id = extractFolderId(url);
+      if (!id) {
+        els.dualModalError.textContent = 'Link folder Google Drive tidak valid.';
+        els.dualModalError.classList.remove('hidden');
+        return;
+      }
+      const fullUrl = url.startsWith('http') ? url : `https://drive.google.com/drive/folders/${id}`;
+      const existing = state.knownFolders.find(f => f.id === id);
+      const entry = existing || { id, name: label || `Folder ${id.slice(0, 6)}`, url: fullUrl };
+      if (!existing) {
+        state.knownFolders.push(entry);
+      } else if (label) {
+        existing.name = label;
+      }
+      closeDualCustomModal();
+      setDualPanelFolder(state.dualTargetPanel, entry);
+      showToast(`Panel ${state.dualTargetPanel} memuat ${entry.name}`);
+    }
+
+    function bindDualPanelEvents(key) {
+      const d = getDualEls(key);
+      d.select.addEventListener('change', () => {
+        const chosen = state.knownFolders.find(f => f.id === d.select.value);
+        if (chosen) setDualPanelFolder(key, chosen);
+      });
+      d.addLink.addEventListener('click', () => openDualCustomModal(key));
+      d.folderQr.addEventListener('click', () => {
+        const p = state.dualPanels[key];
+        if (p.folderUrl) openCustomFolderQrModal(p.folderName, p.folderUrl, `QR Folder Panel ${key}`);
+      });
+      d.pin.addEventListener('click', () => {
+        const p = state.dualPanels[key];
+        const file = p.files[p.currentIndex];
+        if (file) {
+          togglePinFile({ ...file, folderId: p.folderId });
+          updateDualPanelControls('A');
+          updateDualPanelControls('B');
+        }
+      });
+      d.mute.addEventListener('click', () => {
+        const p = state.dualPanels[key];
+        p.isMuted = !p.isMuted;
+        const v = d.media.querySelector('video');
+        if (v) { v.muted = p.isMuted; if (!p.isMuted) v.play().catch(() => {}); }
+        showToast(p.isMuted ? `Audio Panel ${key} dimatikan` : `Audio Panel ${key} aktif`);
+      });
+      d.prev.addEventListener('click', () => {
+        const p = state.dualPanels[key];
+        if (p.currentIndex > 0) { p.currentIndex--; renderDualPanelMedia(key, 'prev'); }
+      });
+      d.next.addEventListener('click', () => {
+        const p = state.dualPanels[key];
+        if (p.currentIndex < p.files.length - 1) {
+          p.currentIndex++;
+          if (p.currentIndex === p.files.length - 1) p.hasNew = false;
+          renderDualPanelMedia(key, 'next');
+        }
+      });
+      d.jumpLatest.addEventListener('click', () => {
+        const p = state.dualPanels[key];
+        if (p.files.length > 0) {
+          p.currentIndex = p.files.length - 1;
+          p.hasNew = false;
+          renderDualPanelMedia(key, 'next');
+        }
+      });
+      d.copy.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyTextToClipboard(d.copy.dataset.url);
+      });
+
+      let startX = 0;
+      d.panel.addEventListener('touchstart', (e) => {
+        startX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      d.panel.addEventListener('touchend', (e) => {
+        const diff = startX - e.changedTouches[0].screenX;
+        if (Math.abs(diff) > 42) {
+          const p = state.dualPanels[key];
+          if (diff > 0 && p.currentIndex < p.files.length - 1) {
+            p.currentIndex++;
+            if (p.currentIndex === p.files.length - 1) p.hasNew = false;
+            renderDualPanelMedia(key, 'next');
+          } else if (diff < 0 && p.currentIndex > 0) {
+            p.currentIndex--;
+            renderDualPanelMedia(key, 'prev');
+          }
         }
       }, { passive: true });
     }
