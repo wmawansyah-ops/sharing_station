@@ -1301,7 +1301,8 @@
       }
     }
 
-    /* Portrait Mode Dual Preview: full-screen stacked top & bottom */
+    /* Fullscreen Focus Mode (Hide Top Bar) Dual Preview:
+       Stacked top/bottom on narrow/portrait screens, side-by-side on wide landscape screens */
     #stationScreen.portrait-mode #dualPreviewView:not(.hidden) {
       position: fixed;
       inset: 0;
@@ -1313,6 +1314,40 @@
       grid-template-rows: repeat(2, minmax(0, 1fr));
       z-index: 20;
       transition: height 0.45s var(--spring-fluid), padding-top 0.5s var(--spring-fluid);
+    }
+
+    @media (min-width: 768px) and (orientation: landscape) {
+      #stationScreen.portrait-mode #dualPreviewView:not(.hidden) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr);
+        padding: calc(env(safe-area-inset-top, 0px) + 46px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
+        gap: 12px;
+      }
+      #stationScreen.portrait-mode #dualPreviewView:not(.hidden) .dual-media-stage {
+        padding: 58px 16px 16px;
+      }
+      #stationScreen.portrait-mode #dualPreviewView:not(.hidden) .dual-qr-frame {
+        width: 96px;
+        height: 96px;
+        padding: 6px;
+        border-radius: 14px;
+      }
+      #stationScreen.portrait-mode #dualPreviewView:not(.hidden) .dual-qr-card {
+        max-width: 144px;
+        padding: 8px;
+        border-radius: 22px;
+      }
+      #stationScreen.portrait-mode #dualPreviewView:not(.hidden) .dual-nav-btn {
+        width: 44px;
+        height: 44px;
+      }
+    }
+
+    /* Active Fullscreen Button Styling */
+    .btn-fullscreen-active {
+      background: #007AFF !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 18px rgba(0, 122, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     #stationScreen.portrait-mode.topbar-open #dualPreviewView:not(.hidden) {
@@ -1857,13 +1892,13 @@
        ======================================================================== -->
   <main id="stationScreen" class="screen-layer screen-hidden fixed inset-0 z-10 flex flex-col p-3 sm:p-5 lg:p-6 gap-3">
 
-    <!-- Small Floating Top Tab Button (Visible in Portrait Mode to Reveal/Hide Header Buttons) -->
+    <!-- Small Floating Top Tab Button (Visible when Top Menu is Hidden) -->
     <button
       type="button"
       id="portraitTopTab"
-      aria-label="Tampilkan atau sembunyikan menu atas"
+      aria-label="Tampilkan menu tombol atas"
       aria-expanded="false"
-      title="Ketuk untuk membuka/menutup menu atas"
+      title="Ketuk untuk menampilkan menu tombol atas"
     >
       <span class="tab-grabber"></span>
       <svg class="tab-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
@@ -1981,21 +2016,24 @@
           <span class="hidden sm:inline">QR Folder</span>
         </button>
 
-        <!-- 2. Portrait Mode Toggle Button -->
+        <!-- 2. Hide/Show Top Menu Buttons Toggle (Focus Mode — works on Preview, 2 Folder & Galeri) -->
         <button
           type="button"
           id="btnTogglePortrait"
-          title="Mode Potrait Fullscreen"
-          aria-label="Mode Potrait"
+          title="Sembunyikan menu atas (tampilan penuh)"
+          aria-label="Sembunyikan Menu Atas"
           aria-pressed="false"
           class="apple-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-xs font-semibold"
           style="background: var(--bg-subtle); color: var(--text-primary);"
         >
-          <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <rect x="6" y="2.5" width="12" height="19" rx="2.8" />
-            <path stroke-linecap="round" d="M10.5 18.5h3" />
+          <svg id="iconHideMenu" class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
           </svg>
-          <span class="hidden sm:inline" id="portraitBtnLabel">Potrait</span>
+          <svg id="iconShowMenu" class="w-4 h-4 hidden pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span class="hidden sm:inline" id="portraitBtnLabel">Sembunyikan Menu</span>
         </button>
 
         <!-- 3. Theme Toggle Button -->
@@ -2015,18 +2053,23 @@
           </svg>
         </button>
 
-        <!-- 3. Fullscreen Toggle Button -->
+        <!-- 4. Fullscreen Toggle Button (Visible on all screens so browser tabs stay hidden) -->
         <button
           type="button"
           id="btnToggleFullscreen"
-          title="Layar Penuh"
+          title="Layar Penuh (sembunyikan tab browser)"
           aria-label="Layar Penuh"
-          class="apple-btn p-2 sm:p-2.5 rounded-xl sm:rounded-2xl hidden md:flex items-center justify-center"
+          aria-pressed="false"
+          class="apple-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-xs font-semibold"
           style="background: var(--bg-subtle); color: var(--text-primary);"
         >
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg id="iconFsEnter" class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
           </svg>
+          <svg id="iconFsExit" class="w-4 h-4 hidden pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9L4 4m0 0v4m0-4h4m7 5l5-5m0 0h-4m4 0v4M9 15l-5 5m0 0h4m-4 0v-4m11 1l5 5m0 0v-4m0 4h-4" />
+          </svg>
+          <span class="hidden sm:inline" id="fullscreenBtnLabel">Fullscreen</span>
         </button>
 
         <!-- 4. Ganti Folder / Keluar Button -->
@@ -2817,6 +2860,8 @@
       portraitTopTab: document.getElementById('portraitTopTab'),
       btnTogglePortrait: document.getElementById('btnTogglePortrait'),
       portraitBtnLabel: document.getElementById('portraitBtnLabel'),
+      iconHideMenu: document.getElementById('iconHideMenu'),
+      iconShowMenu: document.getElementById('iconShowMenu'),
 
       mediaStage: document.getElementById('mediaStage'),
       mediaAmbientBackdrop: document.getElementById('mediaAmbientBackdrop'),
@@ -2874,6 +2919,9 @@
       btnJumpLatest: document.getElementById('btnJumpLatest'),
 
       btnToggleFullscreen: document.getElementById('btnToggleFullscreen'),
+      iconFsEnter: document.getElementById('iconFsEnter'),
+      iconFsExit: document.getElementById('iconFsExit'),
+      fullscreenBtnLabel: document.getElementById('fullscreenBtnLabel'),
       btnBackSetup: document.getElementById('btnBackSetup'),
       toastPill: document.getElementById('toast-pill'),
     };
@@ -2909,6 +2957,7 @@
 
       setTheme(savedTheme);
       setPortraitMode(savedPortrait, { silent: true });
+      updateFullscreenButtonUI();
       els.inputVendor.value = savedVendor;
       els.inputEvent.value = savedEvent;
       els.inputDriveLink.value = savedDrive;
@@ -2938,11 +2987,15 @@
         els.stationScreen.classList.add('topbar-open');
         document.body.classList.add('portrait-topbar-open');
         els.portraitTopTab.setAttribute('aria-expanded', 'true');
+        els.portraitTopTab.setAttribute('aria-label', 'Sembunyikan menu tombol atas');
+        els.portraitTopTab.title = 'Ketuk untuk menyembunyikan menu atas';
         requestAnimationFrame(updatePortraitHeaderHeightVar);
       } else {
         els.stationScreen.classList.remove('topbar-open');
         document.body.classList.remove('portrait-topbar-open');
         els.portraitTopTab.setAttribute('aria-expanded', 'false');
+        els.portraitTopTab.setAttribute('aria-label', 'Tampilkan menu tombol atas');
+        els.portraitTopTab.title = 'Ketuk untuk menampilkan menu atas';
       }
     }
 
@@ -2964,18 +3017,18 @@
         }
         els.btnTogglePortrait.classList.add('btn-portrait-active');
         els.btnTogglePortrait.setAttribute('aria-pressed', 'true');
-        els.btnTogglePortrait.title = 'Keluar Mode Potrait';
-        if (els.portraitBtnLabel) els.portraitBtnLabel.textContent = 'Normal';
+        els.btnTogglePortrait.setAttribute('aria-label', 'Tampilkan Menu Atas Selalu');
+        els.btnTogglePortrait.title = 'Tampilkan selalu menu tombol atas';
+        if (els.iconHideMenu) els.iconHideMenu.classList.add('hidden');
+        if (els.iconShowMenu) els.iconShowMenu.classList.remove('hidden');
+        if (els.portraitBtnLabel) els.portraitBtnLabel.textContent = 'Tampilkan Menu';
 
-        // Default to fullscreen preview & collapse top bar into small pill tab
-        if (state.viewMode !== 'preview' && !silent) {
-          setViewMode('preview');
-        }
+        // Stay on whichever view is active (Preview, 2 Folder Split View, or Galeri) & collapse top bar
         setPortraitTopBarOpen(false);
         updatePortraitHeaderHeightVar();
 
         if (!silent) {
-          showToast('Mode Potrait aktif — ketuk tab kecil di atas untuk menu');
+          showToast('Menu atas disembunyikan — ketuk tab kecil di atas untuk membuka');
         }
       } else {
         setPortraitTopBarOpen(false);
@@ -2983,11 +3036,14 @@
         document.body.classList.remove('in-portrait');
         els.btnTogglePortrait.classList.remove('btn-portrait-active');
         els.btnTogglePortrait.setAttribute('aria-pressed', 'false');
-        els.btnTogglePortrait.title = 'Mode Potrait Fullscreen';
-        if (els.portraitBtnLabel) els.portraitBtnLabel.textContent = 'Potrait';
+        els.btnTogglePortrait.setAttribute('aria-label', 'Sembunyikan Menu Atas');
+        els.btnTogglePortrait.title = 'Sembunyikan menu atas (tampilan penuh)';
+        if (els.iconHideMenu) els.iconHideMenu.classList.remove('hidden');
+        if (els.iconShowMenu) els.iconShowMenu.classList.add('hidden');
+        if (els.portraitBtnLabel) els.portraitBtnLabel.textContent = 'Sembunyikan Menu';
 
         if (!silent) {
-          showToast('Kembali ke tampilan normal');
+          showToast('Menu atas ditampilkan selalu');
         }
       }
     }
@@ -3328,8 +3384,10 @@
       }
       if (els.mediaAmbientBackdrop) els.mediaAmbientBackdrop.innerHTML = '';
 
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
+      const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+      if (getFullscreenElement() && exitFs) {
+        const res = exitFs.call(document);
+        if (res && typeof res.catch === 'function') res.catch(() => {});
       }
 
       els.stationScreen.classList.remove('screen-visible');
@@ -3338,22 +3396,62 @@
       els.setupScreen.classList.add('screen-visible');
     }
 
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function updateFullscreenButtonUI() {
+      if (!els.btnToggleFullscreen) return;
+      const active = Boolean(getFullscreenElement());
+      els.btnToggleFullscreen.classList.toggle('btn-fullscreen-active', active);
+      els.btnToggleFullscreen.setAttribute('aria-pressed', active ? 'true' : 'false');
+      els.btnToggleFullscreen.title = active
+        ? 'Keluar dari Layar Penuh'
+        : 'Layar Penuh (sembunyikan tab browser)';
+      if (els.iconFsEnter) els.iconFsEnter.classList.toggle('hidden', active);
+      if (els.iconFsExit) els.iconFsExit.classList.toggle('hidden', !active);
+      if (els.fullscreenBtnLabel) {
+        els.fullscreenBtnLabel.textContent = active ? 'Keluar Full' : 'Fullscreen';
+      }
+    }
+
     function requestAppFullscreen() {
       try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (!getFullscreenElement() && req) {
+          const res = req.call(el);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
         }
       } catch (_) {}
     }
 
     function toggleFullscreen() {
       try {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        } else if (document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+
+        if (!getFullscreenElement()) {
+          if (!req) {
+            showToast('Browser tidak mendukung Fullscreen otomatis (gunakan Add to Home Screen)');
+            return;
+          }
+          const res = req.call(el);
+          if (res && typeof res.catch === 'function') {
+            res.then(() => {
+              if (state.isPortraitMode) setPortraitTopBarOpen(false);
+            }).catch(() => {
+              showToast('Fullscreen diblokir browser — tekan F11 atau izinkan layar penuh');
+            });
+          }
+        } else if (exit) {
+          const res = exit.call(document);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
         }
-      } catch (_) {}
+      } catch (_) {
+        showToast('Tidak dapat masuk mode Fullscreen pada browser ini');
+      }
     }
 
     /* ========================================================================
@@ -4907,10 +5005,16 @@
         if (diffY < -30) setPortraitTopBarOpen(false);
       }, { passive: true });
 
-      // Tap photo stage background to gracefully collapse top bar when open
+      // Tap photo stage or dual preview background to gracefully collapse top bar when open
       els.mediaStage.addEventListener('click', (e) => {
         if (!state.isPortraitMode || !state.isPortraitTopBarOpen) return;
         if (e.target.closest('button, a, video, iframe')) return;
+        setPortraitTopBarOpen(false);
+      });
+
+      els.dualPreviewView.addEventListener('click', (e) => {
+        if (!state.isPortraitMode || !state.isPortraitTopBarOpen) return;
+        if (e.target.closest('button, a, select, video, iframe, .dual-panel-bar, .dual-qr-card')) return;
         setPortraitTopBarOpen(false);
       });
 
@@ -4919,7 +5023,9 @@
         if (state.isPortraitMode) updatePortraitHeaderHeightVar();
       });
 
-      // Fullscreen & Exit to Setup
+      // Fullscreen state sync (handles Esc / F11 / browser gestures) & Exit to Setup
+      document.addEventListener('fullscreenchange', updateFullscreenButtonUI);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenButtonUI);
       els.btnToggleFullscreen.addEventListener('click', toggleFullscreen);
       els.btnBackSetup.addEventListener('click', returnToSetup);
 
