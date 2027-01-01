@@ -1343,6 +1343,12 @@
       }
     }
 
+    /* Dynamic Island stays above expanded Style Board so countdown & Lihat Terbaru are always accessible */
+    #stationScreen.pinned-expanded #dynamicIsland {
+      z-index: 72 !important;
+      top: calc(env(safe-area-inset-top, 0px) + 16px) !important;
+    }
+
     /* Active Fullscreen Button Styling */
     .btn-fullscreen-active {
       background: #007AFF !important;
@@ -2624,6 +2630,7 @@
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzU_xWUZIexacUOgeT2LniDZWsliwW7Lqx7H5BeA34R2jJB9RjDsov8W442XstVq6nM/exec";
     const REQUIRED_ACCESS_CODE = "NAWAINUN";
     const MAX_PINNED_FILES = 9;
+    const IDLE_RETURN_SECONDS = 30;
 
     // Application State
     const state = {
@@ -2662,8 +2669,8 @@
       knownFolders: [], // [{ id, name, url }]
       dualTargetPanel: 'B',
       dualPanels: {
-        A: { folderId: '', folderName: '', folderUrl: '', files: [], currentIndex: -1, lastSig: '', isFetching: false, pollTimer: null, reqToken: 0, isMuted: true, hasNew: false, qrInstance: null },
-        B: { folderId: '', folderName: '', folderUrl: '', files: [], currentIndex: -1, lastSig: '', isFetching: false, pollTimer: null, reqToken: 0, isMuted: true, hasNew: false, qrInstance: null }
+        A: { folderId: '', folderName: '', folderUrl: '', files: [], currentIndex: -1, lastSig: '', isFetching: false, pollTimer: null, reqToken: 0, isMuted: true, hasNew: false, lastInteractionTime: Date.now(), qrInstance: null },
+        B: { folderId: '', folderName: '', folderUrl: '', files: [], currentIndex: -1, lastSig: '', isFetching: false, pollTimer: null, reqToken: 0, isMuted: true, hasNew: false, lastInteractionTime: Date.now(), qrInstance: null }
       }
     };
 
@@ -3133,6 +3140,7 @@
         els.galleryGridView.classList.remove('hidden');
         updateBreadcrumbUI();
         renderGalleryGrid();
+        recordUserInteraction();
       } else if (mode === 'dual') {
         els.stationScreen.classList.remove('view-gallery');
         els.singlePreviewView.classList.add('hidden');
@@ -3142,6 +3150,7 @@
         els.breadcrumbBar.classList.remove('flex');
         hideDynamicIsland();
         initDualViewFolders();
+        recordUserInteraction();
         if (state.isPortraitMode) setPortraitTopBarOpen(false);
       } else {
         els.stationScreen.classList.remove('view-gallery');
@@ -3158,6 +3167,7 @@
         if (!state.isDemoMode && !state.pollTimer) {
           triggerImmediatePoll();
         }
+        recordUserInteraction();
       }
       renderPinnedSection();
     }
@@ -3320,10 +3330,20 @@
       if (state.viewMode === 'dual') {
         const panelB = state.dualPanels.B;
         if (panelB.folderId) {
+          const prevCountB = panelB.files.length;
+          const wasAtLatestB = prevCountB === 0 || panelB.currentIndex >= prevCountB - 1;
           panelB.files.push({ ...newFile, id: `demo-dual-${state.demoCounter}` });
-          panelB.currentIndex = panelB.files.length - 1;
-          renderDualPanelMedia('B', 'next');
-          showToast('File baru masuk ke Panel B!');
+          if (wasAtLatestB) {
+            panelB.currentIndex = panelB.files.length - 1;
+            panelB.hasNew = false;
+            panelB.lastInteractionTime = Date.now();
+            renderDualPanelMedia('B', 'next');
+            showToast('File baru masuk ke Panel B!');
+          } else {
+            panelB.hasNew = true;
+            updateDualPanelControls('B');
+            checkIdleTimerTick();
+          }
         }
         return;
       }
@@ -3775,25 +3795,31 @@
       }
     }
 
+    function isVideoPlayingInside(container) {
+      if (!container) return false;
+      const v = container.querySelector('video');
+      return Boolean(v && !v.paused && !v.ended);
+    }
+
     function handleNewFilesArrival(prevCount, wasAtPreviousLatest = null) {
       const isAtPreviousLatest = wasAtPreviousLatest !== null
         ? wasAtPreviousLatest
         : state.currentIndex >= prevCount - 1;
       const idleSeconds = (Date.now() - state.lastInteractionTime) / 1000;
-      const activeVideo = els.mediaContainer.querySelector('video');
-      const isWatchingVideo = state.viewMode === 'preview' && activeVideo && !activeVideo.paused && !activeVideo.ended;
+      const isWatchingVideo = state.viewMode === 'preview' && isVideoPlayingInside(els.mediaContainer);
+      const isBlockingView = state.viewMode !== 'preview' || Boolean(state.activePinnedFile) || state.isPinnedExpanded || isWatchingVideo;
 
-      if ((isAtPreviousLatest && state.viewMode === 'preview' && !isWatchingVideo) || (idleSeconds >= 30 && state.viewMode === 'preview' && !isWatchingVideo)) {
+      if (!isBlockingView && (isAtPreviousLatest || idleSeconds >= IDLE_RETURN_SECONDS)) {
         state.currentIndex = state.files.length - 1;
         state.hasUnseenNewFile = false;
         hideDynamicIsland();
         renderCurrentMedia('next');
       } else {
         state.hasUnseenNewFile = true;
-        if (state.viewMode === 'gallery' || isWatchingVideo) {
+        if (isWatchingVideo) {
           showDynamicIsland('File baru masuk! Ketuk untuk melihat');
         } else {
-          const remaining = Math.max(1, Math.ceil(30 - idleSeconds));
+          const remaining = Math.max(1, Math.ceil(IDLE_RETURN_SECONDS - idleSeconds));
           showDynamicIsland(`File baru masuk! Otomatis tampil dalam ${remaining}d`);
         }
         updateNavControls();
@@ -3802,40 +3828,139 @@
 
     function recordUserInteraction() {
       state.lastInteractionTime = Date.now();
-      const isViewingOlder = state.files.length > 1 && state.currentIndex < state.files.length - 1;
-      if (isViewingOlder && state.viewMode === 'preview') {
-        const prefix = state.hasUnseenNewFile ? 'File baru masuk! ' : '';
-        showDynamicIsland(`${prefix}Auto-kembali ke file terbaru dalam 30d`);
+      if (state.isPinnedExpanded) {
+        if (state.viewMode === 'dual' || state.files.length > 0) {
+          const prefix = state.hasUnseenNewFile ? 'File baru masuk! ' : '';
+          showDynamicIsland(`${prefix}Auto-tutup & kembali ke terbaru dalam ${IDLE_RETURN_SECONDS}d`);
+        }
+        return;
+      }
+      if (state.viewMode === 'preview') {
+        const isViewingOlder = (state.files.length > 1 && state.currentIndex < state.files.length - 1) || (Boolean(state.activePinnedFile) && state.files.length > 0);
+        if (isViewingOlder) {
+          const prefix = state.hasUnseenNewFile ? 'File baru masuk! ' : '';
+          showDynamicIsland(`${prefix}Auto-kembali ke file terbaru dalam ${IDLE_RETURN_SECONDS}d`);
+        } else {
+          hideDynamicIsland();
+        }
+      } else if (state.viewMode === 'gallery') {
+        if (state.files.length > 0) {
+          const prefix = state.hasUnseenNewFile ? 'File baru masuk! ' : '';
+          showDynamicIsland(`${prefix}Auto-kembali ke file terbaru dalam ${IDLE_RETURN_SECONDS}d`);
+        } else {
+          hideDynamicIsland();
+        }
+      } else if (state.viewMode === 'dual') {
+        checkIdleTimerTick();
       }
     }
 
     function checkIdleTimerTick() {
-      if (state.files.length <= 1 || state.viewMode === 'dual') return;
+      if (els.stationScreen.classList.contains('screen-hidden')) return;
+
+      // Pause auto-return while a modal (Folder QR / Custom Dual Folder) is open
+      const isDualModalOpen = els.dualCustomFolderModal && els.dualCustomFolderModal.classList.contains('is-open');
+      if (state.isFolderModalOpen || isDualModalOpen) {
+        state.lastInteractionTime = Date.now();
+        state.dualPanels.A.lastInteractionTime = Date.now();
+        state.dualPanels.B.lastInteractionTime = Date.now();
+        return;
+      }
+
+      // 1. Expanded Full-Screen Pinned Style Board (applies on top of ANY mode)
+      if (state.isPinnedExpanded) {
+        const hasAnyMedia = state.viewMode === 'dual'
+          ? (state.dualPanels.A.files.length > 0 || state.dualPanels.B.files.length > 0)
+          : state.files.length > 0;
+        if (!hasAnyMedia) {
+          hideDynamicIsland();
+          return;
+        }
+        const idleSeconds = (Date.now() - state.lastInteractionTime) / 1000;
+        const remaining = Math.ceil(IDLE_RETURN_SECONDS - idleSeconds);
+        if (remaining <= 0) {
+          jumpToLatestFile();
+        } else {
+          const prefix = state.hasUnseenNewFile ? 'File baru masuk! ' : '';
+          showDynamicIsland(`${prefix}Auto-tutup & kembali ke terbaru dalam ${remaining}d`);
+        }
+        return;
+      }
+
+      // 2. Dual Folder Split Preview Mode (independent countdown per panel A & B)
+      if (state.viewMode === 'dual') {
+        const countdowns = [];
+        ['A', 'B'].forEach(key => {
+          const p = state.dualPanels[key];
+          const d = getDualEls(key);
+          const isOutdated = p.files.length > 1 && p.currentIndex < p.files.length - 1;
+          if (!isOutdated) {
+            p.hasNew = false;
+            return;
+          }
+          if (isVideoPlayingInside(d.media)) {
+            p.lastInteractionTime = Date.now();
+            return;
+          }
+          const idleSec = (Date.now() - (p.lastInteractionTime || Date.now())) / 1000;
+          const rem = Math.ceil(IDLE_RETURN_SECONDS - idleSec);
+          if (rem <= 0) {
+            p.currentIndex = p.files.length - 1;
+            p.hasNew = false;
+            p.lastInteractionTime = Date.now();
+            renderDualPanelMedia(key, 'next');
+          } else {
+            countdowns.push({ key, remaining: rem, hasNew: p.hasNew });
+          }
+        });
+
+        if (countdowns.length === 0) {
+          hideDynamicIsland();
+        } else if (countdowns.length === 1) {
+          const c = countdowns[0];
+          const prefix = c.hasNew ? 'File baru masuk! ' : '';
+          showDynamicIsland(`Panel ${c.key}: ${prefix}Auto-kembali ke terbaru dalam ${c.remaining}d`);
+        } else {
+          const minRem = Math.min(countdowns[0].remaining, countdowns[1].remaining);
+          const anyNew = countdowns.some(c => c.hasNew);
+          const prefix = anyNew ? 'File baru masuk! ' : '';
+          showDynamicIsland(`Panel A & B: ${prefix}Auto-kembali ke terbaru dalam ${minRem}d`);
+        }
+        return;
+      }
+
+      // 3. Gallery Grid Mode
       if (state.viewMode === 'gallery') {
-        // Don't yank guest away while browsing Gallery Grid; keep notification if new file arrived
-        if (state.hasUnseenNewFile) {
-          showDynamicIsland('File baru masuk! Ketuk untuk melihat');
+        if (state.files.length === 0) {
+          if (state.hasUnseenNewFile) {
+            showDynamicIsland('File baru masuk! Ketuk untuk melihat');
+          } else {
+            hideDynamicIsland();
+          }
+          return;
+        }
+        const idleSeconds = (Date.now() - state.lastInteractionTime) / 1000;
+        const remaining = Math.ceil(IDLE_RETURN_SECONDS - idleSeconds);
+        if (remaining <= 0) {
+          jumpToLatestFile();
+        } else {
+          const prefix = state.hasUnseenNewFile ? 'File baru masuk! ' : '';
+          showDynamicIsland(`${prefix}Auto-kembali ke file terbaru dalam ${remaining}d`);
         }
         return;
       }
 
-      if (state.activePinnedFile || state.isPinnedExpanded) {
-        if (state.hasUnseenNewFile) {
-          showDynamicIsland('File baru masuk! Ketuk untuk melihat');
-        }
-        return;
-      }
-
-      const isViewingOlder = state.currentIndex < state.files.length - 1;
-      if (!isViewingOlder) {
+      // 4. Single Preview Mode (including viewing an older file OR a pinned file)
+      const isViewingPinned = Boolean(state.activePinnedFile) && state.files.length > 0;
+      const isViewingOlder = state.files.length > 1 && state.currentIndex < state.files.length - 1;
+      if (!isViewingPinned && !isViewingOlder) {
         state.hasUnseenNewFile = false;
         hideDynamicIsland();
         return;
       }
 
-      // Pause idle countdown while guest is actively watching a video
-      const activeVideo = els.mediaContainer.querySelector('video');
-      if (activeVideo && !activeVideo.paused && !activeVideo.ended) {
+      // Pause idle countdown while guest is actively watching a playing video
+      if (isVideoPlayingInside(els.mediaContainer)) {
         state.lastInteractionTime = Date.now();
         if (state.hasUnseenNewFile) {
           showDynamicIsland('File baru masuk! Ketuk untuk melihat');
@@ -3846,7 +3971,7 @@
       }
 
       const idleSeconds = (Date.now() - state.lastInteractionTime) / 1000;
-      const remaining = Math.ceil(30 - idleSeconds);
+      const remaining = Math.ceil(IDLE_RETURN_SECONDS - idleSeconds);
 
       if (remaining <= 0) {
         jumpToLatestFile();
@@ -3857,12 +3982,36 @@
     }
 
     function jumpToLatestFile() {
-      if (state.files.length === 0) return;
+      if (state.isPinnedExpanded) {
+        setPinnedExpanded(false);
+      }
+
       state.hasUnseenNewFile = false;
-      state.activePinnedFile = null;
-      hideDynamicIsland();
-      state.currentIndex = state.files.length - 1;
       state.lastInteractionTime = Date.now();
+      hideDynamicIsland();
+
+      // In Dual Folder mode, jump both panels A & B to their respective latest files
+      if (state.viewMode === 'dual') {
+        ['A', 'B'].forEach(key => {
+          const p = state.dualPanels[key];
+          p.lastInteractionTime = Date.now();
+          if (p.files.length > 0) {
+            const wasOutdated = p.currentIndex < p.files.length - 1;
+            p.currentIndex = p.files.length - 1;
+            p.hasNew = false;
+            if (wasOutdated) {
+              renderDualPanelMedia(key, 'next');
+            } else {
+              updateDualPanelControls(key);
+            }
+          }
+        });
+        return;
+      }
+
+      if (state.files.length === 0) return;
+      state.activePinnedFile = null;
+      state.currentIndex = state.files.length - 1;
       if (state.viewMode !== 'preview') {
         setViewMode('preview');
       } else {
@@ -4063,6 +4212,7 @@
       }
       if (state.isPinnedExpanded) setPinnedExpanded(false);
       if (state.isPortraitMode) setPortraitTopBarOpen(false);
+      if (state.viewMode === 'preview') recordUserInteraction();
     }
 
     function setPinnedExpanded(expanded) {
@@ -4076,6 +4226,7 @@
         if (els.iconExpandPinned) els.iconExpandPinned.classList.add('hidden');
         if (els.iconCollapsePinned) els.iconCollapsePinned.classList.remove('hidden');
         if (els.expandPinLabel) els.expandPinLabel.textContent = 'Perkecil';
+        recordUserInteraction();
       } else {
         els.stationScreen.classList.remove('pinned-expanded');
         if (els.btnExpandPinned) {
@@ -4085,6 +4236,7 @@
         if (els.iconExpandPinned) els.iconExpandPinned.classList.remove('hidden');
         if (els.iconCollapsePinned) els.iconCollapsePinned.classList.add('hidden');
         if (els.expandPinLabel) els.expandPinLabel.textContent = 'Layar Penuh';
+        recordUserInteraction();
       }
     }
 
@@ -5100,8 +5252,14 @@
         }
       });
 
-      // Reset idle timer when scrolling inside gallery
+      // Reset idle timer when interacting inside gallery or pinned style board
       els.galleryGridView.addEventListener('scroll', () => {
+        state.lastInteractionTime = Date.now();
+      }, { passive: true });
+      els.galleryGridView.addEventListener('pointerdown', () => {
+        state.lastInteractionTime = Date.now();
+      }, { passive: true });
+      els.pinnedSection.addEventListener('pointerdown', () => {
         state.lastInteractionTime = Date.now();
       }, { passive: true });
 
@@ -5178,6 +5336,7 @@
         p.isFetching = false;
         p.reqToken++;
         p.hasNew = false;
+        p.lastInteractionTime = Date.now();
         p.qrInstance = null;
       });
     }
@@ -5271,6 +5430,7 @@
       p.lastSig = '';
       p.isFetching = false;
       p.hasNew = false;
+      p.lastInteractionTime = Date.now();
 
       populateDualSelects();
 
@@ -5378,6 +5538,7 @@
         if (prevCount === 0) {
           p.currentIndex = incomingFiles.length - 1;
           p.hasNew = false;
+          p.lastInteractionTime = Date.now();
           renderDualPanelMedia(key, 'appear');
           return;
         }
@@ -5391,13 +5552,18 @@
         }
 
         if (newLatestId !== prevLatestId || incomingFiles.length > prevCount) {
-          if (wasAtLatest) {
+          const d = getDualEls(key);
+          const isWatchingVideo = isVideoPlayingInside(d.media);
+          const idleSec = (Date.now() - (p.lastInteractionTime || Date.now())) / 1000;
+          if (!isWatchingVideo && (wasAtLatest || idleSec >= IDLE_RETURN_SECONDS)) {
             p.currentIndex = incomingFiles.length - 1;
             p.hasNew = false;
+            p.lastInteractionTime = Date.now();
             renderDualPanelMedia(key, 'next');
           } else {
             p.hasNew = true;
             updateDualPanelControls(key);
+            checkIdleTimerTick();
           }
         } else if (foundIdx < 0) {
           renderDualPanelMedia(key, 'appear');
@@ -5609,14 +5775,21 @@
       });
       d.prev.addEventListener('click', () => {
         const p = state.dualPanels[key];
-        if (p.currentIndex > 0) { p.currentIndex--; renderDualPanelMedia(key, 'prev'); }
+        if (p.currentIndex > 0) {
+          p.currentIndex--;
+          p.lastInteractionTime = Date.now();
+          renderDualPanelMedia(key, 'prev');
+          checkIdleTimerTick();
+        }
       });
       d.next.addEventListener('click', () => {
         const p = state.dualPanels[key];
         if (p.currentIndex < p.files.length - 1) {
           p.currentIndex++;
+          p.lastInteractionTime = Date.now();
           if (p.currentIndex === p.files.length - 1) p.hasNew = false;
           renderDualPanelMedia(key, 'next');
+          checkIdleTimerTick();
         }
       });
       d.jumpLatest.addEventListener('click', () => {
@@ -5624,17 +5797,25 @@
         if (p.files.length > 0) {
           p.currentIndex = p.files.length - 1;
           p.hasNew = false;
+          p.lastInteractionTime = Date.now();
           renderDualPanelMedia(key, 'next');
+          checkIdleTimerTick();
         }
       });
       d.copy.addEventListener('click', (e) => {
         e.stopPropagation();
+        state.dualPanels[key].lastInteractionTime = Date.now();
         copyTextToClipboard(d.copy.dataset.url);
       });
+
+      d.panel.addEventListener('pointerdown', () => {
+        state.dualPanels[key].lastInteractionTime = Date.now();
+      }, { passive: true });
 
       let startX = 0;
       d.panel.addEventListener('touchstart', (e) => {
         startX = e.changedTouches[0].screenX;
+        state.dualPanels[key].lastInteractionTime = Date.now();
       }, { passive: true });
       d.panel.addEventListener('touchend', (e) => {
         const diff = startX - e.changedTouches[0].screenX;
@@ -5642,11 +5823,15 @@
           const p = state.dualPanels[key];
           if (diff > 0 && p.currentIndex < p.files.length - 1) {
             p.currentIndex++;
+            p.lastInteractionTime = Date.now();
             if (p.currentIndex === p.files.length - 1) p.hasNew = false;
             renderDualPanelMedia(key, 'next');
+            checkIdleTimerTick();
           } else if (diff < 0 && p.currentIndex > 0) {
             p.currentIndex--;
+            p.lastInteractionTime = Date.now();
             renderDualPanelMedia(key, 'prev');
+            checkIdleTimerTick();
           }
         }
       }, { passive: true });
